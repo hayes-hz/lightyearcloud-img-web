@@ -1,0 +1,2478 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f97316'/%3E%3Ccircle cx='27' cy='27' r='11' fill='white'/%3E%3Cpath d='M35 35 L52 50' stroke='white' stroke-width='7' stroke-linecap='round'/%3E%3Ccircle cx='17' cy='15' r='3' fill='%23fde68a'/%3E%3C/svg%3E" />
+  <title>光年云图 LightyearCloud - 极速图片托管</title>
+  <meta name="description" content="光年云图 LightyearCloud - 比星云图更强大的图片托管服务，支持批量上传、图库管理、链接生成、二维码分享与 API 接入。" />
+  <!-- 加载优化：预建第三方域名连接，压缩握手耗时 -->
+  <link rel="preconnect" href="https://cdn.tailwindcss.com" />
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preload" as="script" href="https://cdn.tailwindcss.com" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 二维码与图标库非首屏关键资源，延后执行，不阻塞首屏渲染 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js" defer></script>
+  <!-- 字体样式表异步加载（display=swap 先以回退字体渲染文字），避免阻塞首屏 -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet" />
+  </noscript>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#fff7ed',
+              100: '#ffedd5',
+              200: '#fed7aa',
+              300: '#fdba74',
+              400: '#fb923c',
+              500: '#f97316',
+              600: '#ea580c',
+              700: '#c2410c',
+              800: '#9a3412',
+              900: '#7c2d12',
+            },
+            dark: {
+              900: '#050505',
+              800: '#0a0a0a',
+              700: '#111111',
+              600: '#1a1a1a',
+              500: '#262626',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans SC', 'sans-serif'],
+          },
+          animation: {
+            'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+            'float': 'float 6s ease-in-out infinite',
+            'glow': 'glow 2s ease-in-out infinite alternate',
+          },
+          keyframes: {
+            float: {
+              '0%, 100%': { transform: 'translateY(0)' },
+              '50%': { transform: 'translateY(-10px)' },
+            },
+            glow: {
+              '0%': { boxShadow: '0 0 10px rgba(249, 115, 22, 0.3)' },
+              '100%': { boxShadow: '0 0 25px rgba(249, 115, 22, 0.6)' },
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root { color-scheme: dark; }
+    body {
+      background-color: #050505;
+      background-image:
+        radial-gradient(circle at 20% 30%, rgba(249, 115, 22, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 80% 70%, rgba(234, 88, 12, 0.06) 0%, transparent 40%),
+        linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+      font-family: 'Inter', 'Noto Sans SC', sans-serif;
+    }
+    .glass {
+      background: rgba(20, 20, 20, 0.7);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .neon-border {
+      position: relative;
+      border: 1px solid rgba(249, 115, 22, 0.3);
+      box-shadow: 0 0 15px rgba(249, 115, 22, 0.1), inset 0 0 20px rgba(249, 115, 22, 0.03);
+    }
+    .neon-border::before {
+      content: '';
+      position: absolute;
+      inset: -1px;
+      border-radius: inherit;
+      padding: 1px;
+      background: linear-gradient(135deg, rgba(249, 115, 22, 0.6), transparent 40%, transparent 60%, rgba(234, 88, 12, 0.6));
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+    .drop-zone {
+      transition: all 0.3s ease;
+    }
+    .drop-zone.dragover {
+      border-color: rgba(249, 115, 22, 1);
+      background: rgba(249, 115, 22, 0.12);
+      transform: scale(1.01);
+      box-shadow: 0 0 30px rgba(249, 115, 22, 0.25), inset 0 0 30px rgba(249, 115, 22, 0.08);
+    }
+    .drop-zone.dragover .fa-cloud-arrow-up {
+      animation: bounce 0.8s infinite;
+    }
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+    .card-hover {
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4), 0 0 20px rgba(249, 115, 22, 0.15);
+    }
+    .scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+    .scrollbar-thin::-webkit-scrollbar-track { background: rgba(255,255,255,0.03); }
+    .scrollbar-thin::-webkit-scrollbar-thumb { background: rgba(249,115,22,0.4); border-radius: 3px; }
+    .nav-active { color: #f97316; border-bottom: 2px solid #f97316; text-shadow: 0 0 12px rgba(249, 115, 22, 0.4); }
+    .fade-in { animation: fadeIn 0.3s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    .toast-enter { animation: toastIn 0.3s ease-out forwards; }
+    @keyframes toastIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+    /* 复制按钮反馈 */
+    .copied { background: #16a34a !important; color: #fff !important; border-color: #16a34a !important; }
+    /* 详细信息列表视图 */
+    .ly-list-head, .ly-list-row {
+      display: grid;
+      grid-template-columns: 34px 52px minmax(120px, 1.6fr) 90px 90px 90px 160px 170px;
+      align-items: center; gap: 10px; padding: 8px 14px;
+    }
+    .ly-list-head { background: rgba(255,255,255,.04); color: #9ca3af; font-size: 12px; border-radius: 10px 10px 0 0; }
+    .ly-list-row { cursor: pointer; border-top: 1px solid rgba(255,255,255,.06); font-size: 13px; background: rgba(20,20,20,.7); transition: background .15s; animation: fadeIn .3s ease-out; }
+    .ly-list-row:hover { background: rgba(249,115,22,.07); }
+    .ly-list-thumb { width: 44px; height: 44px; border-radius: 8px; object-fit: cover; background: #000; }
+    .ly-list-name { color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ly-list-dim, .ly-list-size, .ly-list-time { color: #9ca3af; font-size: 12px; white-space: nowrap; }
+    .ly-tag { background: rgba(249,115,22,.12); color: #f97316; font-size: 11px; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+    .ly-list-ops { display: flex; gap: 6px; }
+    .ly-op { background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08); color: #fff; font-size: 12px; padding: 4px 10px; border-radius: 7px; cursor: pointer; transition: all .15s; }
+    .ly-op:hover { background: rgba(255,255,255,.12); }
+    .ly-op.danger { color: #f87171; border-color: rgba(248,113,113,.3); }
+    .ly-op.danger:hover { background: rgba(248,113,113,.12); }
+    .ly-row-check { width: 16px; height: 16px; accent-color: #f97316; cursor: pointer; }
+    @media (max-width: 900px) {
+      .ly-list-head { display: none; }
+      .ly-list-row { grid-template-columns: 30px 44px minmax(60px, 1fr) 62px 90px 104px; }
+      .ly-list-dim, .ly-list-folder { display: none; }
+    }
+    @media (max-width: 560px) {
+      .ly-list-row { grid-template-columns: 30px 44px minmax(0, 1fr) auto; }
+      .ly-list-size, .ly-list-time { display: none; }
+    }
+    /* 动态背景材质 */
+    body.bg-flow {
+      background-image:
+        radial-gradient(circle at 25% 25%, rgba(249,115,22,.20) 0%, transparent 45%),
+        radial-gradient(circle at 75% 65%, rgba(234,88,12,.16) 0%, transparent 45%),
+        radial-gradient(circle at 50% 90%, rgba(124,45,18,.18) 0%, transparent 50%);
+      background-size: 160% 160%, 160% 160%, 160% 160%;
+      animation: bgFlow 18s ease-in-out infinite alternate;
+    }
+    @keyframes bgFlow {
+      0% { background-position: 0% 0%, 100% 100%, 50% 100%; }
+      100% { background-position: 60% 40%, 40% 60%, 50% 0%; }
+    }
+    body.bg-plain { background-image: none; }
+    /* 亮色主题 */
+    body.light {
+      background-color: #f4f5f7;
+      color: #1f2937;
+      color-scheme: light;
+      background-image:
+        radial-gradient(circle at 20% 30%, rgba(249,115,22,.10) 0%, transparent 40%),
+        radial-gradient(circle at 80% 70%, rgba(234,88,12,.08) 0%, transparent 40%);
+    }
+    body.light .glass { background: rgba(255,255,255,.85); border-color: rgba(0,0,0,.08); box-shadow: 0 6px 24px rgba(0,0,0,.06); }
+    body.light .neon-border { box-shadow: 0 8px 32px rgba(249,115,22,.10), inset 0 0 24px rgba(249,115,22,.04); }
+    body.light footer { border-top-color: rgba(0,0,0,.08); }
+    /* 页面纵向布局：主体下移 + 页底贴底，消除底部留白 */
+    body { display: flex; flex-direction: column; }
+    main { flex: 1; width: 100%; }
+    body.light .text-white { color: #1f2937 !important; }
+    body.light .text-gray-200 { color: #374151 !important; }
+    body.light .text-gray-300 { color: #4b5563 !important; }
+    body.light .text-gray-400 { color: #6b7280 !important; }
+    body.light .text-gray-500 { color: #6b7280 !important; }
+    body.light .bg-dark-800\/50 { background-color: rgba(255,255,255,.5) !important; }
+    body.light .bg-dark-700 { background-color: rgba(0,0,0,.05) !important; }
+    body.light .bg-dark-900 { background-color: rgba(0,0,0,.04) !important; }
+    body.light .bg-white\/5 { background-color: rgba(0,0,0,.04) !important; }
+    body.light .hover\:bg-white\/10:hover { background-color: rgba(0,0,0,.08) !important; }
+    body.light .border-white\/10, body.light .border-white\/5 { border-color: rgba(0,0,0,.1) !important; }
+    body.light .neon-border { border-color: rgba(249,115,22,.4); }
+    body.light .ly-list-row { background: rgba(255,255,255,.7); border-top-color: rgba(0,0,0,.06); }
+    body.light .ly-list-row:hover { background: rgba(249,115,22,.08); }
+    body.light .ly-list-head { background: rgba(0,0,0,.04); color: #6b7280; }
+    body.light .ly-list-name { color: #1f2937; }
+    body.light .ly-list-dim, body.light .ly-list-size, body.light .ly-list-time { color: #6b7280; }
+    body.light .ly-list-thumb { background: rgba(0,0,0,.06); }
+    body.light .ly-op { background: rgba(0,0,0,.04); border-color: rgba(0,0,0,.1); color: #374151; }
+    /* 亮色主题：登录弹窗（原为硬编码深色，补齐亮色样式） */
+    body.light .login-modal { box-shadow: 0 25px 50px -12px rgba(0,0,0,.18); }
+    body.light .login-close { background: rgba(0,0,0,.06); color: #4b5563; }
+    body.light .login-close:hover { background: rgba(0,0,0,.12); color: #111827; }
+    body.light .login-left { background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 60%, #f5f3ff 100%); }
+    body.light .login-left::before { background: radial-gradient(circle at 30% 40%, rgba(59,130,246,.18), transparent 60%); }
+    body.light .login-left .brand-tag .brand-name { color: #1f2937 !important; }
+    body.light .login-left .brand-tag .tagline { color: #6b7280 !important; }
+    body.light .login-right { background: #ffffff; }
+    body.light .login-form h2 { color: #111827; }
+    body.light .login-form .sub { color: #6b7280; }
+    body.light .login-form label { color: #374151; }
+    body.light .login-form input[type=text], body.light .login-form input[type=password] { background: #f9fafb; border: 1px solid #d1d5db; color: #111827; }
+    body.light .login-form input:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,.15); }
+    body.light .login-form .row label { color: #6b7280; }
+    body.light .login-form .row a, body.light .login-form .signup a { color: #2563eb; }
+    body.light .login-form .signup { color: #6b7280; }
+    /* ===== 登录弹窗（居中模态 · 左右布局） ===== */
+    #login-page {
+      position: fixed; inset: 0; z-index: 200;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(0,0,0,.6); backdrop-filter: blur(4px);
+      padding: 1rem;
+    }
+    #login-page.hidden { display: none; }
+    .login-modal {
+      display: flex; width: min(960px, 94vw); height: min(660px, 92vh);
+      border-radius: 16px; overflow: hidden;
+      box-shadow: 0 25px 50px -12px rgba(0,0,0,.5);
+      position: relative;
+      /* 固定不可拖动：禁止文本选中与元素拖拽（含左侧插画图片），防止点击拖动 */
+      user-select: none; -webkit-user-select: none;
+      -webkit-user-drag: none; user-drag: none;
+    }
+    .login-modal img { -webkit-user-drag: none; user-drag: none; pointer-events: none; }
+    .login-modal input { user-select: text; -webkit-user-select: text; }
+    .login-close {
+      position: absolute; top: 12px; right: 12px; z-index: 10;
+      width: 32px; height: 32px; border-radius: 50%;
+      background: rgba(255,255,255,.1); border: none; cursor: pointer;
+      color: #94a3b8; display: flex; align-items: center; justify-content: center;
+      transition: background .2s, color .2s;
+    }
+    .login-close:hover { background: rgba(255,255,255,.2); color: #fff; }
+    .login-left {
+      flex: 1; background: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #334155 100%);
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      padding: 2.5rem; position: relative; overflow: hidden;
+    }
+    .login-left::before {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(circle at 30% 40%, rgba(59,130,246,.18), transparent 60%);
+    }
+    .login-left img { max-width: 360px; width: 100%; position: relative; z-index: 1; }
+    .login-left .brand-tag { position: relative; z-index: 1; text-align: center; margin-top: 1.5rem; }
+    .login-left .brand-tag .brand-name { color: #f8fafc !important; }
+    .login-left .brand-tag .tagline { color: #94a3b8 !important; }
+    .login-right {
+      flex: 1; display: flex; background: #0f172a; padding: 0 2.5rem;
+      /* 内容超高时面板内部滚动（min-height:0 允许在 max-height 内收缩），避免弹窗被拉长溢出屏幕 */
+      min-height: 0; overflow-y: auto;
+    }
+    .login-right::-webkit-scrollbar { width: 6px; }
+    .login-right::-webkit-scrollbar-thumb { background: rgba(255,255,255,.15); border-radius: 3px; }
+    .login-form { width: 100%; max-width: 340px; margin: 0 auto; padding: 2.5rem 0; display: flex; flex-direction: column; }
+    /* 登录/注册两表单等高：共同填满面板高度并均匀分布，切换标签时表单高度不变 */
+    #login-form, #register-form { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+    /* 表单的 display:flex 优先级高于 .hidden，切走时需显式恢复隐藏 */
+    #login-form.hidden, #register-form.hidden { display: none; }
+    .login-form h2 { font-size: 1.75rem; font-weight: 700; color: #f1f5f9; margin-bottom: .5rem; }
+    .login-form .sub { color: #94a3b8; margin-bottom: 1.5rem; font-size: .9rem; }
+    .login-form label { display: block; font-size: .875rem; color: #cbd5e1; margin-bottom: .5rem; font-weight: 500; }
+    .login-form input[type=text], .login-form input[type=password] {
+      width: 100%; padding: .85rem 1rem; border-radius: .5rem; box-sizing: border-box;
+      background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1);
+      color: #f1f5f9; font-size: .95rem; outline: none; transition: border-color .2s, box-shadow .2s;
+      margin-bottom: 1rem;
+    }
+    .login-form input:focus { border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59,130,246,.15); }
+    .login-form .btn-login {
+      width: 100%; padding: .7rem; border-radius: .5rem;
+      background: linear-gradient(135deg, #2563eb, #3b82f6);
+      color: #fff; font-weight: 600; font-size: 1rem; border: none;
+      cursor: pointer; transition: opacity .2s;
+      box-shadow: 0 4px 14px rgba(37,99,235,.25);
+    }
+    .login-form .btn-login:hover { opacity: .9; }
+    .login-form .row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; font-size: .875rem; }
+    .login-form .row label { display: flex; align-items: center; gap: .5rem; margin: 0; color: #94a3b8; cursor: pointer; font-weight: 400; }
+    .login-form .row a { color: #60a5fa; text-decoration: none; }
+    .login-form .signup { text-align: center; margin-top: 1.25rem; font-size: .875rem; color: #94a3b8; }
+    .login-form .signup a { color: #60a5fa; text-decoration: none; font-weight: 500; }
+    /* ===== 登录 / 注册切换标签 ===== */
+    .login-tabs {
+      display: flex; gap: .25rem; margin-bottom: 1.25rem;
+      background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.08);
+      border-radius: .6rem; padding: .25rem;
+    }
+    .login-tabs button {
+      flex: 1; padding: .5rem 0; border: none; border-radius: .45rem;
+      background: transparent; color: #94a3b8; font-size: .875rem; font-weight: 500;
+      cursor: pointer; transition: all .2s;
+    }
+    .login-tabs button.on {
+      background: linear-gradient(135deg, #2563eb, #3b82f6);
+      color: #fff; box-shadow: 0 2px 8px rgba(37,99,235,.3);
+    }
+    body.light .login-tabs { background: #f3f4f6; border-color: #e5e7eb; }
+    body.light .login-tabs button { color: #4b5563; }
+    /* 激活态白字优先级必须高于浅色主题灰字，否则蓝底灰字看不清 */
+    body.light .login-tabs button.on { color: #fff; }
+    /* 注册表单：协议勾选行 */
+    .login-form .agree {
+      display: flex; align-items: flex-start; gap: .5rem;
+      font-size: .75rem; color: #94a3b8; margin-bottom: 1rem; cursor: pointer; line-height: 1.6;
+    }
+    .login-form .agree input { accent-color: #3b82f6; margin-top: 2px; flex-shrink: 0; }
+    .login-form .agree a { color: #60a5fa; }
+    body.light .login-form .agree { color: #6b7280; }
+    body.light .login-form .agree a { color: #2563eb; }
+    @media (max-width: 640px) {
+      .login-modal { flex-direction: column; width: min(420px, 94vw); height: auto; max-height: 95vh; }
+      .login-left { display: none; }
+      .login-right { padding: 0 1.5rem; }
+    }
+    /* ===== 玻璃管进度条 ===== */
+    .glass-tube {
+      height: 16px; border-radius: 999px;
+      background: rgba(255,255,255,.12);
+      box-shadow: inset 0 1px 4px rgba(0,0,0,.4), inset 0 -1px 0 rgba(255,255,255,.15);
+      overflow: hidden; position: relative;
+    }
+    .glass-tube-fill {
+      height: 100%; border-radius: 999px;
+      background: linear-gradient(180deg, rgba(192,132,252,.95) 0%, rgba(168,85,247,.95) 45%, rgba(139,92,246,1) 100%);
+      box-shadow: 0 0 10px rgba(168,85,247,.5), inset 0 1px 0 rgba(255,255,255,.35);
+      transition: width .5s ease; position: relative;
+    }
+    .glass-tube-fill::after {
+      content: ''; position: absolute; top: 1px; left: 4px; right: 4px; height: 3px;
+      border-radius: 999px; background: linear-gradient(90deg, rgba(255,255,255,.45), rgba(255,255,255,.08));
+    }
+    /* ===== 通用模态框 ===== */
+    .modal-overlay {
+      position: fixed; inset: 0; z-index: 200;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(0,0,0,.6); backdrop-filter: blur(4px); padding: 1rem;
+    }
+    .modal-overlay.hidden { display: none; }
+    .modal-card {
+      background: #0f172a; border-radius: 16px; padding: 2rem;
+      max-width: 520px; width: 100%; max-height: 85vh; overflow-y: auto;
+      position: relative; box-shadow: 0 25px 50px -12px rgba(0,0,0,.5);
+    }
+    .modal-card h3 { font-size: 1.25rem; font-weight: 700; color: #f1f5f9; margin-bottom: 1rem; }
+    .modal-card p, .modal-card li { color: #94a3b8; font-size: .9rem; line-height: 1.7; }
+    .modal-card ul { padding-left: 1.25rem; margin: .5rem 0; }
+    .modal-close {
+      position: absolute; top: 12px; right: 12px;
+      width: 32px; height: 32px; border-radius: 50%;
+      background: rgba(255,255,255,.1); border: none; cursor: pointer;
+      color: #94a3b8; display: flex; align-items: center; justify-content: center;
+      transition: background .2s, color .2s;
+    }
+    .modal-close:hover { background: rgba(255,255,255,.2); color: #fff; }
+    /* ===== 用户下拉菜单 ===== */
+    .user-menu { position: relative; }
+    .user-dropdown {
+      position: absolute; right: 0; top: calc(100% + 8px);
+      background: #1a1a1a; border: 1px solid rgba(255,255,255,.08);
+      border-radius: .75rem; padding: .5rem; min-width: 180px;
+      box-shadow: 0 10px 40px rgba(0,0,0,.5); display: none; z-index: 60;
+    }
+    .user-dropdown.show { display: block; }
+    .user-dropdown button {
+      display: flex; align-items: center; gap: .5rem; width: 100%;
+      padding: .5rem .75rem; border-radius: .5rem; color: #d1d5db;
+      font-size: .875rem; background: none; border: none; cursor: pointer; text-align: left;
+    }
+    .user-dropdown button:hover { background: rgba(255,255,255,.05); color: #fff; }
+    /* ===== 性能监控面板 ===== */
+    #perf-panel {
+      position: fixed; bottom: 16px; right: 16px; z-index: 100;
+      background: rgba(10,10,10,.92); backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,.08); border-radius: 12px;
+      padding: 12px 16px; font-size: 12px; color: #d1d5db;
+      font-family: 'Consolas','Courier New',monospace; line-height: 1.9;
+      min-width: 230px; box-shadow: 0 8px 32px rgba(0,0,0,.4);
+    }
+    #perf-panel.hidden { display: none; }
+    #perf-panel .perf-title { color: #f97316; font-weight: 600; margin-bottom: 4px; display: flex; justify-content: space-between; align-items: center; }
+    #perf-panel .perf-close { cursor: pointer; color: #6b7280; font-size: 14px; }
+    #perf-panel .perf-close:hover { color: #fff; }
+    #perf-panel .perf-ok { color: #4ade80; }
+    #perf-panel .perf-warn { color: #fbbf24; }
+    body.light #perf-panel { background: rgba(255,255,255,.95); border-color: rgba(0,0,0,.08); color: #374151; }
+
+    /* ===== 全窗口拖放遮罩 ===== */
+    #drag-overlay {
+      position: fixed; inset: 0; z-index: 300; display: none;
+      align-items: center; justify-content: center;
+      background: rgba(249,115,22,.10); backdrop-filter: blur(3px); pointer-events: none;
+    }
+    #drag-overlay.show { display: flex; }
+    #drag-overlay .drag-box {
+      width: calc(100% - 40px); height: calc(100% - 40px);
+      border: 3px dashed #f97316; border-radius: 24px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+      background: rgba(5,5,5,.45); color: #f97316;
+      font-size: 22px; font-weight: 600; text-align: center;
+    }
+    body.light #drag-overlay .drag-box { background: rgba(255,255,255,.55); }
+
+    /* ===== 批量操作浮动条 ===== */
+    #batch-bar {
+      position: fixed; left: 50%; bottom: 24px; z-index: 45;
+      transform: translateX(-50%) translateY(18px); opacity: 0; pointer-events: none;
+      transition: all .25s ease;
+    }
+    #batch-bar.show { transform: translateX(-50%) translateY(0); opacity: 1; pointer-events: auto; }
+
+    /* ===== 上传卡片 ===== */
+    .up-spin { width: 22px; height: 22px; border: 2px solid rgba(255,255,255,.18); border-top-color: #f97316; border-radius: 50%; animation: lyspin .7s linear infinite; }
+    @keyframes lyspin { to { transform: rotate(360deg); } }
+    .up-card[data-state="error"] { border-color: rgba(248,113,113,.35); }
+    .up-mini-tag { font-size: 10px; padding: 1px 6px; border-radius: 999px; }
+
+    /* ===== 网格卡片选择框 / 角标 ===== */
+    .sel-check {
+      position: absolute; top: 8px; left: 8px; z-index: 6;
+      width: 22px; height: 22px; border-radius: 7px;
+      border: 2px solid rgba(255,255,255,.55); background: rgba(0,0,0,.35);
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; cursor: pointer; opacity: 0; transition: opacity .15s, background .15s;
+    }
+    .group:hover .sel-check { opacity: 1; }
+    .sel-check.on { opacity: 1 !important; background: #f97316; border-color: #f97316; }
+    @media (hover: none) { .sel-check { opacity: .85; } }
+    .corner-badge {
+      position: absolute; top: 8px; right: 8px; z-index: 6;
+      padding: 2px 7px; border-radius: 999px; font-size: 10px;
+      background: rgba(0,0,0,.55); color: #fcd34d; backdrop-filter: blur(2px);
+    }
+
+    /* ===== 灯箱（详情弹窗）翻页 ===== */
+    .lightbox-stage { position: relative; }
+    .lightbox-nav {
+      position: absolute; top: 50%; transform: translateY(-50%); z-index: 5;
+      width: 40px; height: 40px; border-radius: 50%;
+      background: rgba(30,30,30,.72); border: 1px solid rgba(255,255,255,.18); color: #fff;
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
+      transition: background .15s; font-size: 14px;
+    }
+    .lightbox-nav:hover { background: rgba(249,115,22,.85); }
+    .lightbox-nav.disabled { opacity: .25; pointer-events: none; }
+    #modal-prev { left: 10px; }
+    #modal-next { right: 10px; }
+    body.light .lightbox-nav { background: rgba(0,0,0,.45); }
+  </style>
+</head>
+<body class="text-gray-200 min-h-screen">
+  <!-- 顶部导航 -->
+  <nav class="fixed top-0 left-0 right-0 z-50 glass border-b border-white/5">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <div class="flex items-center gap-3 cursor-pointer" onclick="router('home')">
+          <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center shadow-lg shadow-brand-500/20">
+            <i class="fa-solid fa-meteor text-white text-sm"></i>
+          </div>
+          <div>
+            <div class="font-bold text-lg tracking-tight text-white">光年云图</div>
+            <div class="text-[10px] text-brand-400 -mt-1 tracking-widest">LIGHTYEARCLOUD</div>
+          </div>
+        </div>
+        <div class="hidden md:flex items-center gap-8 text-sm font-medium text-gray-400">
+          <button onclick="router('home')" id="nav-home" class="nav-active hover:text-brand-400 transition-colors py-5 flex items-center gap-1.5"><i class="fa-solid fa-cloud-arrow-up"></i>上传</button>
+          <button onclick="router('gallery')" id="nav-gallery" class="hover:text-brand-400 transition-colors py-5 flex items-center gap-1.5"><i class="fa-solid fa-images"></i>图库</button>
+          <button onclick="router('history')" id="nav-history" class="hover:text-brand-400 transition-colors py-5 flex items-center gap-1.5"><i class="fa-solid fa-clock-rotate-left"></i>历史</button>
+          <button onclick="router('api')" id="nav-api" class="hover:text-brand-400 transition-colors py-5 flex items-center gap-1.5"><i class="fa-solid fa-code"></i>API</button>
+          <button onclick="router('pricing')" id="nav-pricing" class="hover:text-brand-400 transition-colors py-5 flex items-center gap-1.5"><i class="fa-solid fa-tags"></i>价格</button>
+        </div>
+        <div class="flex items-center gap-3">
+          <button onclick="showModal('help-modal')" class="w-9 h-9 rounded-lg bg-white/5 hover:bg-white/10 flex items-center justify-center transition-colors" title="帮助与客服">
+            <i class="fa-solid fa-headset text-gray-300"></i>
+          </button>
+          <button onclick="showModal('about-modal')" class="w-9 h-9 rounded-lg bg-white/5 hover:bg-white/10 flex items-center justify-center transition-colors" title="关于">
+            <i class="fa-solid fa-circle-info text-gray-300"></i>
+          </button>
+          <button onclick="cycleBg()" class="w-9 h-9 rounded-lg bg-white/5 hover:bg-white/10 flex items-center justify-center transition-colors" title="切换背景材质">
+            <i class="fa-solid fa-palette text-gray-300"></i>
+          </button>
+          <button id="theme-btn" onclick="toggleTheme()" class="w-9 h-9 rounded-lg bg-white/5 hover:bg-white/10 flex items-center justify-center transition-colors" title="切换主题">
+            <i class="fa-solid fa-moon text-gray-300"></i>
+          </button>
+          <button id="login-btn-nav" onclick="showLoginPage()" class="hidden sm:flex items-center gap-2 px-4 py-2 rounded-lg bg-brand-600 hover:bg-brand-500 text-white text-sm font-medium transition-colors">
+            <i class="fa-solid fa-user"></i>
+            <span>登录</span>
+          </button>
+          <div class="user-menu hidden sm:block" id="user-menu">
+            <button onclick="toggleUserDropdown()" class="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/5 hover:bg-white/10 transition-colors">
+              <div class="w-7 h-7 rounded-full bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center">
+                <i class="fa-solid fa-user text-white text-xs"></i>
+              </div>
+              <span id="user-name" class="text-sm text-white max-w-[100px] truncate">用户</span>
+              <i class="fa-solid fa-chevron-down text-gray-400 text-xs"></i>
+            </button>
+            <div class="user-dropdown" id="user-dropdown">
+              <button onclick="router('profile'); toggleUserDropdown()"><i class="fa-solid fa-user-gear text-gray-400 w-4"></i>个人中心</button>
+              <button onclick="switchAccount()"><i class="fa-solid fa-right-left text-gray-400 w-4"></i>切换账号</button>
+              <button onclick="doLogout()"><i class="fa-solid fa-right-from-bracket text-gray-400 w-4"></i>退出登录</button>
+            </div>
+          </div>
+          <button class="md:hidden w-9 h-9 rounded-lg bg-white/5 flex items-center justify-center" onclick="toggleMobileMenu()">
+            <i class="fa-solid fa-bars text-gray-300"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+    <!-- 移动端菜单 -->
+    <div id="mobile-menu" class="hidden md:hidden border-t border-white/5 bg-dark-800/95 backdrop-blur">
+      <div class="px-4 py-3 space-y-1">
+        <button onclick="router('home'); toggleMobileMenu()" class="block w-full text-left px-3 py-2 rounded-lg hover:bg-white/5 text-sm flex items-center gap-2"><i class="fa-solid fa-cloud-arrow-up text-brand-400 w-4"></i>上传</button>
+        <button onclick="router('gallery'); toggleMobileMenu()" class="block w-full text-left px-3 py-2 rounded-lg hover:bg-white/5 text-sm flex items-center gap-2"><i class="fa-solid fa-images text-brand-400 w-4"></i>图库</button>
+        <button onclick="router('history'); toggleMobileMenu()" class="block w-full text-left px-3 py-2 rounded-lg hover:bg-white/5 text-sm flex items-center gap-2"><i class="fa-solid fa-clock-rotate-left text-brand-400 w-4"></i>历史</button>
+        <button onclick="router('api'); toggleMobileMenu()" class="block w-full text-left px-3 py-2 rounded-lg hover:bg-white/5 text-sm flex items-center gap-2"><i class="fa-solid fa-code text-brand-400 w-4"></i>API</button>
+        <button onclick="router('pricing'); toggleMobileMenu()" class="block w-full text-left px-3 py-2 rounded-lg hover:bg-white/5 text-sm flex items-center gap-2"><i class="fa-solid fa-tags text-brand-400 w-4"></i>价格</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- 登录页：左右布局 -->
+  <div id="login-page" class="hidden" onclick="if(event.target===this) hideLoginPage()">
+    <div class="login-modal">
+      <button class="login-close" onclick="hideLoginPage()" aria-label="关闭"><i class="fa-solid fa-xmark"></i></button>
+      <div class="login-left">
+        <img src="assets/login-illustration.svg" alt="登录插画" />
+        <div class="brand-tag">
+          <div class="brand-name text-2xl font-bold">光年云图 LightyearCloud</div>
+          <div class="tagline text-sm mt-1 tracking-widest">图片托管，光速分享</div>
+        </div>
+      </div>
+      <div class="login-right">
+        <div class="login-form">
+          <div class="login-tabs">
+            <button type="button" id="auth-tab-login" class="on" onclick="switchAuthTab('login')">登录</button>
+            <button type="button" id="auth-tab-register" onclick="switchAuthTab('register')">注册</button>
+          </div>
+          <form id="login-form" onsubmit="doLogin(event)">
+            <h2>欢迎回来</h2>
+            <p class="sub">登录你的光年云图账号，继续管理你的图片</p>
+            <label for="login-email">邮箱 / 用户名</label>
+            <input type="text" id="login-email" placeholder="请输入邮箱或用户名" autocomplete="username" required />
+            <label for="login-password">密码</label>
+            <input type="password" id="login-password" placeholder="请输入密码" autocomplete="current-password" required />
+            <div class="row">
+              <label><input type="checkbox" id="login-remember" /> 记住我</label>
+              <a href="#" onclick="showToast('演示版暂未开放找回密码','info');return false;">忘记密码？</a>
+            </div>
+            <button type="submit" class="btn-login">登 录</button>
+            <div class="signup">还没有账号？<a href="#" onclick="switchAuthTab('register');return false;">立即注册</a></div>
+          </form>
+          <form id="register-form" class="hidden" onsubmit="doRegister(event)">
+            <h2>创建账号</h2>
+            <p class="sub">注册一个本地演示账号，即刻开始托管图片</p>
+            <label for="reg-name">邮箱 / 用户名</label>
+            <input type="text" id="reg-name" placeholder="请输入邮箱或用户名" maxlength="40" autocomplete="username" required />
+            <label for="reg-pass">密码（至少 6 位）</label>
+            <input type="password" id="reg-pass" placeholder="请设置密码" minlength="6" autocomplete="new-password" required />
+            <label for="reg-pass2">确认密码</label>
+            <input type="password" id="reg-pass2" placeholder="请再次输入密码" autocomplete="new-password" required />
+            <label class="agree" for="reg-agree">
+              <input type="checkbox" id="reg-agree" required />
+              <span>我已阅读并同意 <a href="#" onclick="openPolicy('service');return false;">服务协议</a> 与 <a href="#" onclick="openPolicy('privacy');return false;">隐私政策</a></span>
+            </label>
+            <button type="submit" class="btn-login">注 册</button>
+            <div class="signup">已有账号？<a href="#" onclick="switchAuthTab('login');return false;">直接登录</a></div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 帮助与客服 -->
+  <div id="help-modal" class="modal-overlay hidden" onclick="if(event.target===this) hideModal('help-modal')">
+    <div class="modal-card">
+      <button class="modal-close" onclick="hideModal('help-modal')"><i class="fa-solid fa-xmark"></i></button>
+      <h3><i class="fa-solid fa-headset text-brand-400 mr-2"></i>帮助与客服</h3>
+      <p class="mb-3">常见问题：</p>
+      <ul>
+        <li><b class="text-white">如何上传图片？</b> 点击首页上传区或拖拽图片到虚线框，支持批量上传，单图最大 20MB。</li>
+        <li><b class="text-white">图片存在哪里？</b> 演示版数据保存在浏览器本地（IndexedDB），清除浏览器数据会丢失。</li>
+        <li><b class="text-white">如何获取直链？</b> 上传完成后点击「复制直链」，即可获得永久外链 URL。</li>
+        <li><b class="text-white">支持哪些格式？</b> JPG、PNG、GIF、WebP、SVG 等常见图片格式。</li>
+        <li><b class="text-white">额度如何计算？</b> 按上传次数计费，不同套餐额度不同，可在个人中心查看用量。</li>
+      </ul>
+      <p class="mt-4">联系客服：<span class="text-brand-400">support@lightyearcloud.com</span></p>
+    </div>
+  </div>
+
+  <!-- 关于 -->
+  <div id="about-modal" class="modal-overlay hidden" onclick="if(event.target===this) hideModal('about-modal')">
+    <div class="modal-card">
+      <button class="modal-close" onclick="hideModal('about-modal')"><i class="fa-solid fa-xmark"></i></button>
+      <h3><i class="fa-solid fa-circle-info text-brand-400 mr-2"></i>关于光年云图</h3>
+      <p class="mb-2"><b class="text-white">光年云图 LightyearCloud</b> — 图片托管，光速分享。</p>
+      <p class="mb-2">一个极速图片托管服务，支持批量上传、永久外链、图库分类管理、上传历史与 API 接入。</p>
+      <p class="mb-2">当前版本：<span class="text-brand-400">v0.5.2</span></p>
+      <p class="mb-2">技术栈：纯前端 HTML + CSS + JavaScript，数据存储于浏览器 IndexedDB 与 localStorage。</p>
+      <p>© 2026 LightyearCloud. All rights reserved.</p>
+    </div>
+  </div>
+
+  <!-- 邮箱绑定 -->
+  <div id="email-modal" class="modal-overlay hidden" onclick="if(event.target===this) hideModal('email-modal')">
+    <div class="modal-card" style="max-width:420px">
+      <button class="modal-close" onclick="hideModal('email-modal')"><i class="fa-solid fa-xmark"></i></button>
+      <h3><i class="fa-solid fa-envelope text-brand-400 mr-2"></i>绑定邮箱</h3>
+      <p class="mb-4">绑定邮箱后可用于找回密码和接收通知。</p>
+      <label class="block text-sm text-gray-400 mb-1.5">邮箱地址</label>
+      <input type="email" id="email-input" placeholder="请输入邮箱地址" class="w-full px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-white text-sm outline-none mb-4" />
+      <button onclick="bindEmail()" class="w-full py-2.5 rounded-lg bg-brand-600 hover:bg-brand-500 text-white text-sm font-medium transition-colors">确认绑定</button>
+    </div>
+  </div>
+
+  <main class="pt-24 pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+    <!-- 首页上传 -->
+    <section id="page-home" class="fade-in">
+      <div class="text-center mb-10 mt-8">
+        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-bold text-white mb-4 tracking-tight">图片托管，<span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-400 to-brand-600">光速分享</span></h1>
+        <p class="text-gray-400 text-base sm:text-lg max-w-2xl mx-auto">光年云图 · 极速图片托管，支持批量上传、生成永久外链、图库分类管理与上传历史，复制直链即刻分享。</p>
+      </div>
+
+      <div class="max-w-3xl mx-auto">
+        <!-- 上传区 -->
+        <div id="drop-zone" class="drop-zone neon-border rounded-2xl p-8 sm:p-12 text-center cursor-pointer bg-dark-800/50 relative overflow-hidden" onclick="document.getElementById('file-input').click()">
+          <input type="file" id="file-input" class="hidden" multiple accept="image/*" onchange="handleFiles(this.files);this.value=''" />
+          <div class="absolute inset-0 bg-gradient-to-br from-brand-500/5 to-transparent pointer-events-none"></div>
+          <div class="relative z-10">
+            <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-brand-500/10 border border-brand-500/20 flex items-center justify-center animate-float">
+              <i class="fa-solid fa-cloud-arrow-up text-2xl text-brand-400"></i>
+            </div>
+            <h3 class="text-xl font-semibold text-white mb-2">点击、拖拽或 <kbd class="px-2 py-0.5 rounded-md bg-white/10 border border-white/15 text-sm font-sans">Ctrl</kbd> + <kbd class="px-2 py-0.5 rounded-md bg-white/10 border border-white/15 text-sm font-sans">V</kbd> 粘贴上传</h3>
+            <p class="text-sm text-gray-500">支持多选 · JPG / PNG / WEBP / GIF / SVG · 单图最大 20MB · 单次最多 50 张 · 图片可拖到页面任意位置</p>
+          </div>
+        </div>
+
+        <!-- 选项栏 -->
+        <div class="mt-6 flex flex-wrap items-center justify-center gap-4 text-sm text-gray-400">
+          <label class="flex items-center gap-2 cursor-pointer hover:text-white">
+            <input type="checkbox" id="compress-check" class="rounded bg-dark-700 border-white/10 text-brand-500 focus:ring-brand-500" checked />
+            <span>智能压缩</span>
+          </label>
+          <label class="flex items-center gap-2 cursor-pointer hover:text-white">
+            <input type="checkbox" id="private-check" class="rounded bg-dark-700 border-white/10 text-brand-500 focus:ring-brand-500" />
+            <span>私密上传</span>
+          </label>
+          <label class="flex items-center gap-2 cursor-pointer hover:text-white">
+            <input type="checkbox" id="watermark-check" onchange="(function(w, on){ w.classList.toggle('hidden', !on); w.classList.toggle('flex', on); })(document.getElementById('watermark-text-wrap'), this.checked)" class="rounded bg-dark-700 border-white/10 text-brand-500 focus:ring-brand-500" />
+            <span>添加水印</span>
+          </label>
+        </div>
+        <div id="watermark-text-wrap" class="mt-3 hidden justify-center">
+          <div class="relative w-full max-w-sm">
+            <i class="fa-solid fa-i-cursor absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 text-xs pointer-events-none"></i>
+            <input type="text" id="watermark-text" maxlength="20" placeholder="水印文字（默认使用账号名 / LightyearCloud）" class="w-full pl-8 pr-3 py-2 rounded-lg bg-dark-700 border border-white/10 text-sm text-white focus:outline-none focus:border-brand-500" oninput="localStorage.setItem('ly_wm', this.value)" />
+          </div>
+        </div>
+
+        <!-- 上传进度 -->
+        <div id="upload-progress" class="mt-8 hidden">
+          <div class="flex justify-between text-sm mb-2">
+            <span class="text-gray-300">正在上传 <span id="progress-count">0</span> 张图片</span>
+            <span id="progress-percent" class="text-brand-400">0%</span>
+          </div>
+          <div class="h-2 bg-dark-700 rounded-full overflow-hidden">
+            <div id="progress-bar" class="h-full bg-gradient-to-r from-brand-500 to-brand-600 transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- 上传结果 -->
+        <div id="upload-results-head" class="hidden mt-8 mb-3 flex items-center justify-between">
+          <span class="text-sm font-medium text-gray-300">本次上传结果</span>
+          <button onclick="clearUploadResults()" class="text-xs text-gray-400 hover:text-red-400 transition-colors"><i class="fa-solid fa-eraser mr-1"></i>清空结果</button>
+        </div>
+        <div id="upload-results" class="space-y-3"></div>
+        <div id="upload-results-tip" class="hidden mt-4 glass rounded-lg p-3 text-xs text-gray-500 flex items-start gap-2">
+          <i class="fa-regular fa-lightbulb text-brand-400 mt-0.5"></i>
+          <span>每张上传结果均可复制「直链（URL）」；点击「详情」可查看二维码、重命名与翻页浏览；失败的图片可点「重试」。</span>
+        </div>
+
+        <!-- 快捷统计 -->
+        <div class="mt-12 grid grid-cols-2 sm:grid-cols-4 gap-4">
+          <div class="glass rounded-xl p-4 text-center card-hover">
+            <div class="text-2xl font-bold text-white" id="stat-total">0</div>
+            <div class="text-xs text-gray-500 mt-1">已上传图片</div>
+          </div>
+          <div class="glass rounded-xl p-4 text-center card-hover">
+            <div class="text-2xl font-bold text-white" id="stat-storage">0 MB</div>
+            <div class="text-xs text-gray-500 mt-1">本地存储占用</div>
+          </div>
+          <div class="glass rounded-xl p-4 text-center card-hover">
+            <div class="text-2xl font-bold text-white">20MB</div>
+            <div class="text-xs text-gray-500 mt-1">单图上限</div>
+          </div>
+          <div class="glass rounded-xl p-4 text-center card-hover">
+            <div class="text-2xl font-bold text-white">50</div>
+            <div class="text-xs text-gray-500 mt-1">单次批量</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 图库 -->
+    <section id="page-gallery" class="hidden fade-in">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+        <h2 class="text-2xl font-bold text-white">我的图库</h2>
+        <div class="flex flex-wrap gap-3">
+          <div class="relative">
+            <i class="fa-solid fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 text-sm"></i>
+            <input type="text" id="gallery-search" placeholder="搜索文件名..." oninput="renderGallery()" class="pl-9 pr-4 py-2 rounded-lg bg-dark-700 border border-white/10 text-sm text-white focus:outline-none focus:border-brand-500 w-48" />
+          </div>
+          <select id="folder-filter" onchange="renderGallery()" class="px-3 py-2 rounded-lg bg-dark-700 border border-white/10 text-sm text-white focus:outline-none focus:border-brand-500">
+            <option value="">全部分类</option>
+          </select>
+          <select id="privacy-filter" onchange="renderGallery()" class="px-3 py-2 rounded-lg bg-dark-700 border border-white/10 text-sm text-white focus:outline-none focus:border-brand-500" title="可见性筛选">
+            <option value="">全部可见性</option>
+            <option value="public">公开</option>
+            <option value="private">私密</option>
+          </select>
+          <select id="gallery-sort" onchange="renderGallery()" class="px-3 py-2 rounded-lg bg-dark-700 border border-white/10 text-sm text-white focus:outline-none focus:border-brand-500" title="排序方式">
+            <option value="newest">最新上传</option>
+            <option value="oldest">最早上传</option>
+            <option value="name-asc">文件名 A-Z</option>
+            <option value="name-desc">文件名 Z-A</option>
+            <option value="size-smallest">体积最小</option>
+            <option value="size-largest">体积最大</option>
+          </select>
+          <button onclick="createFolder()" class="px-3 py-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-sm transition-colors">
+            <i class="fa-solid fa-folder-plus mr-1"></i> 新建分类
+          </button>
+          <button onclick="setView('grid')" id="btn-grid" class="px-3 py-2 rounded-lg bg-brand-600 text-white text-sm" title="网格视图"><i class="fa-solid fa-grid-2"></i></button>
+          <button onclick="setView('list')" id="btn-list" class="px-3 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-sm" title="列表视图"><i class="fa-solid fa-list"></i></button>
+        </div>
+      </div>
+      <div id="gallery-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4"></div>
+      <div id="gallery-empty" class="hidden text-center py-20">
+        <div class="w-20 h-20 mx-auto rounded-full bg-white/5 flex items-center justify-center mb-4">
+          <i class="fa-regular fa-image text-3xl text-gray-500"></i>
+        </div>
+        <p class="text-gray-400">图库为空，去上传第一张图片吧</p>
+        <button id="go-upload-btn" onclick="router('home')" class="mt-4 px-5 py-2 rounded-lg bg-brand-600 hover:bg-brand-500 text-white text-sm font-medium transition-colors"><i class="fa-solid fa-cloud-arrow-up mr-1"></i> 去上传</button>
+      </div>
+    </section>
+
+    <!-- 历史 -->
+    <section id="page-history" class="hidden fade-in">
+      <div class="flex items-center justify-between mb-6">
+        <h2 class="text-2xl font-bold text-white">上传历史</h2>
+        <button onclick="clearHistory()" class="text-sm text-red-400 hover:text-red-300"><i class="fa-solid fa-trash-can mr-1"></i> 清空记录</button>
+      </div>
+      <div class="glass rounded-xl overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-white/5 text-gray-400">
+              <tr>
+                <th class="px-4 py-3">缩略图</th>
+                <th class="px-4 py-3">文件名</th>
+                <th class="px-4 py-3">大小</th>
+                <th class="px-4 py-3">时间</th>
+                <th class="px-4 py-3">操作</th>
+              </tr>
+            </thead>
+            <tbody id="history-list" class="divide-y divide-white/5"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- API 文档 -->
+    <section id="page-api" class="hidden fade-in">
+      <div class="max-w-4xl mx-auto">
+        <h2 class="text-3xl font-bold text-white mb-6">API 文档</h2>
+        <div class="glass rounded-xl p-6 mb-6">
+          <h3 class="text-lg font-semibold text-white mb-3">接口基础信息</h3>
+          <div class="space-y-2 text-sm text-gray-400">
+            <p><span class="text-brand-400 font-mono">POST</span> <code class="bg-dark-700 px-2 py-1 rounded text-white">https://api.lightyearimg.com/v1/upload</code></p>
+            <p><span class="text-brand-400 font-mono">GET</span> <code class="bg-dark-700 px-2 py-1 rounded text-white">https://api.lightyearimg.com/v1/images</code></p>
+          </div>
+        </div>
+        <div class="glass rounded-xl p-6 mb-6">
+          <h3 class="text-lg font-semibold text-white mb-3">上传示例 (cURL)</h3>
+          <pre class="bg-dark-900 rounded-lg p-4 text-sm text-gray-300 overflow-x-auto"><code>curl -X POST https://api.lightyearimg.com/v1/upload \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -F "file=@image.png" \
+  -F "folder=screenshots" \
+  -F "compress=true"</code></pre>
+        </div>
+        <div class="glass rounded-xl p-6">
+          <h3 class="text-lg font-semibold text-white mb-3">返回示例</h3>
+          <pre class="bg-dark-900 rounded-lg p-4 text-sm text-gray-300 overflow-x-auto"><code>{
+  "code": 0,
+  "data": {
+    "url": "https://i.lightyearimg.com/a1b2c3d4.png",
+    "markdown": "![image](https://i.lightyearimg.com/a1b2c3d4.png)",
+    "html": "&lt;img src=\"https://i.lightyearimg.com/a1b2c3d4.png\" alt=\"image\"&gt;",
+    "deleteUrl": "https://api.lightyearimg.com/v1/delete/a1b2c3d4"
+  }
+}</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 价格 -->
+    <section id="page-pricing" class="hidden fade-in">
+      <div class="text-center mb-8">
+        <h2 class="text-3xl font-bold text-white mb-2">套餐价格</h2>
+        <p class="text-gray-400">两种计费方式自由选择：按量购买永久额度，或按时间订阅包月 / 包季 / 包年</p>
+        <div class="mt-6 inline-flex rounded-lg bg-white/5 border border-white/10 p-1 gap-1">
+          <button id="price-tab-pack" onclick="setPriceMode('pack')" class="px-5 py-2 rounded-md text-sm transition-colors bg-brand-600 text-white">按量套餐</button>
+          <button id="price-tab-time" onclick="setPriceMode('time')" class="px-5 py-2 rounded-md text-sm transition-colors text-gray-400 hover:text-white">按时间套餐</button>
+        </div>
+      </div>
+
+      <!-- 按量套餐 -->
+      <div id="price-pack" class="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto">
+        <div class="glass rounded-2xl p-6 card-hover">
+          <h3 class="text-lg font-semibold text-white mb-1">基础套餐</h3>
+          <p class="text-sm text-brand-400 mb-4">1,000 次上传额度</p>
+          <div class="text-4xl font-bold text-white mb-6">¥1</div>
+          <ul class="space-y-3 text-sm text-gray-400 mb-6">
+            <li><i class="fa-solid fa-check text-brand-500 mr-2"></i>1,000 次永久上传额度</li>
+            <li><i class="fa-solid fa-check text-brand-500 mr-2"></i>网页 + API 双端上传</li>
+            <li><i class="fa-solid fa-check text-brand-500 mr-2"></i>高清图片外链直链</li>
+            <li><i class="fa-solid fa-check text-brand-500 mr-2"></i>上传记录云端同步</li>
+          </ul>
+          <button onclick="requireLogin(function(){ showToast('支付功能开发中，敬请期待','info'); })" class="w-full py-2.5 rounded-lg bg-white/5 hover:bg-white/10 text-white text-sm font-medium transition-colors">购买</button>
+        </div>
+        <div class="glass rounded-2xl p-6 card-hover relative border-brand-500/50 animate-glow">
+          <div class="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-gradient-to-r from-brand-500 to-brand-700 text-white text-xs font-medium shadow-lg shadow-brand-500/30">最受欢迎</div>
+          <h3 class="text-lg font-semibold text-white mb-1">专业套餐</h3>
+          <p class="text-sm text-brand-400 mb-4">10,000 次上传额度</p>
+          <div class="text-4xl font-bold text-white mb-6">¥79.9</div>
+          <ul class="space-y-3 text-sm text-gray-400 mb-6">
+            <li><i class="fa-solid fa-check text-brand-500 mr-2"></i>10,000 次超大上传额度</li>
+            <li><i class="fa-solid fa-check text-brand-500 mr-2"></i>包含基础套餐全部权益</li>
+            <li><i class="fa-solid fa-check text-brand-500 mr-2"></i>更高并发上传上限</li>
+            <li><i class="fa-solid fa-check text-brand-500 mr-2"></i>优先处理上传队列</li>
+            <li><i class="fa-solid fa-check text-brand-500 mr-2"></i>支持 URL 图片转存</li>
+          </ul>
+          <button onclick="requireLogin(function(){ showToast('支付功能开发中，敬请期待','info'); })" class="w-full py-2.5 rounded-lg bg-brand-600 hover:bg-brand-500 text-white text-sm font-medium transition-colors">购买</button>
+        </div>
+        <div class="glass rounded-2xl p-6 card-hover">
+          <h3 class="text-lg font-semibold text-white mb-1">企业套餐</h3>
+          <p class="text-sm text-brand-400 mb-4">50,000 次上传额度</p>
+          <div class="text-4xl font-bold text-white mb-6">¥299</div>
+          <ul class="space-y-3 text-sm text-gray-400 mb-6">
+            <li><i class="fa-solid fa-check text-brand-500 mr-2"></i>50,000 次海量上传额度</li>
+            <li><i class="fa-solid fa-check text-brand-500 mr-2"></i>包含专业套餐全部权益</li>
+            <li><i class="fa-solid fa-check text-brand-500 mr-2"></i>单次成本更低，用量更划算</li>
+            <li><i class="fa-solid fa-check text-brand-500 mr-2"></i>适合站群 / 电商 / 团队</li>
+            <li><i class="fa-solid fa-check text-brand-500 mr-2"></i>长期用量包更划算</li>
+          </ul>
+          <button onclick="requireLogin(function(){ showToast('支付功能开发中，敬请期待','info'); })" class="w-full py-2.5 rounded-lg bg-white/5 hover:bg-white/10 text-white text-sm font-medium transition-colors">购买</button>
+        </div>
+      </div>
+
+      <!-- 按时间套餐 -->
+      <div id="price-time" class="hidden grid md:grid-cols-3 gap-6 max-w-5xl mx-auto">
+        <div class="glass rounded-2xl p-6 card-hover">
+          <h3 class="text-lg font-semibold text-white mb-1">月度版</h3>
+          <p class="text-sm text-brand-400 mb-4">5,000 次 / 月</p>
+          <div class="text-4xl font-bold text-white mb-6">¥9.9<span class="text-sm text-gray-500 font-normal">/月</span></div>
+          <ul class="space-y-3 text-sm text-gray-400 mb-6">
+            <li><i class="fa-solid fa-check text-brand-500 mr-2"></i>每月 5,000 次上传额度</li>
+            <li><i class="fa-solid fa-check text-brand-500 mr-2"></i>网页 + API 双端上传</li>
+            <li><i class="fa-solid fa-check text-brand-500 mr-2"></i>高清图片外链直链</li>
+            <li><i class="fa-solid fa-check text-brand-500 mr-2"></i>30 天有效，随买随用</li>
+          </ul>
+          <button onclick="requireLogin(function(){ showToast('支付功能开发中，敬请期待','info'); })" class="w-full py-2.5 rounded-lg bg-white/5 hover:bg-white/10 text-white text-sm font-medium transition-colors">订阅</button>
+        </div>
+        <div class="glass rounded-2xl p-6 card-hover relative border-brand-500/50 animate-glow">
+          <div class="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-gradient-to-r from-brand-500 to-brand-700 text-white text-xs font-medium shadow-lg shadow-brand-500/30">约 9 折 · 最受欢迎</div>
+          <h3 class="text-lg font-semibold text-white mb-1">季度版</h3>
+          <p class="text-sm text-brand-400 mb-4">18,000 次 / 季</p>
+          <div class="text-4xl font-bold text-white mb-6">¥26.9<span class="text-sm text-gray-500 font-normal">/季</span></div>
+          <ul class="space-y-3 text-sm text-gray-400 mb-6">
+            <li><i class="fa-solid fa-check text-brand-500 mr-2"></i>每季 18,000 次上传额度</li>
+            <li><i class="fa-solid fa-check text-brand-500 mr-2"></i>包含月度版全部权益</li>
+            <li><i class="fa-solid fa-check text-brand-500 mr-2"></i>更高并发上传上限</li>
+            <li><i class="fa-solid fa-check text-brand-500 mr-2"></i>90 天有效，长期更省</li>
+          </ul>
+          <button onclick="requireLogin(function(){ showToast('支付功能开发中，敬请期待','info'); })" class="w-full py-2.5 rounded-lg bg-brand-600 hover:bg-brand-500 text-white text-sm font-medium transition-colors">订阅</button>
+        </div>
+        <div class="glass rounded-2xl p-6 card-hover">
+          <h3 class="text-lg font-semibold text-white mb-1">年度版</h3>
+          <p class="text-sm text-brand-400 mb-4">100,000 次 / 年</p>
+          <div class="text-4xl font-bold text-white mb-6">¥99<span class="text-sm text-gray-500 font-normal">/年</span></div>
+          <ul class="space-y-3 text-sm text-gray-400 mb-6">
+            <li><i class="fa-solid fa-check text-brand-500 mr-2"></i>每年 100,000 次上传额度</li>
+            <li><i class="fa-solid fa-check text-brand-500 mr-2"></i>包含季度版全部权益</li>
+            <li><i class="fa-solid fa-check text-brand-500 mr-2"></i>优先处理上传队列</li>
+            <li><i class="fa-solid fa-check text-brand-500 mr-2"></i>支持 URL 图片转存</li>
+            <li><i class="fa-solid fa-check text-brand-500 mr-2"></i>365 天有效，团队首选</li>
+          </ul>
+          <button onclick="requireLogin(function(){ showToast('支付功能开发中，敬请期待','info'); })" class="w-full py-2.5 rounded-lg bg-white/5 hover:bg-white/10 text-white text-sm font-medium transition-colors">订阅</button>
+        </div>
+      </div>
+
+      <p class="text-center text-xs text-gray-500 mt-8">按量额度永久有效 · 按时间订阅在有效期内叠加每日 100 次免费额度 · 额度用尽后可随时续购</p>
+    </section>
+    <!-- 个人中心 -->
+    <section id="page-profile" class="hidden fade-in">
+      <div class="max-w-4xl mx-auto">
+        <h2 class="text-2xl font-bold text-white mb-6">个人中心</h2>
+        <div class="glass rounded-2xl p-6 mb-6">
+          <div class="flex items-center gap-5">
+            <div class="flex items-center gap-5 flex-1">
+              <div class="w-16 h-16 rounded-full bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center text-2xl flex-shrink-0">
+                <i class="fa-solid fa-user text-white"></i>
+              </div>
+              <div class="min-w-0">
+                <div class="text-xl font-bold text-white truncate" id="profile-email">用户</div>
+                <div class="text-sm text-gray-400 mt-1">注册时间：<span id="profile-join">2026-08-29</span></div>
+              </div>
+            </div>
+            <div class="flex-1 flex justify-center">
+              <div class="flex flex-col items-end gap-2">
+                <span class="px-3 py-1 rounded-full bg-brand-600/20 text-brand-400 text-sm font-medium" id="profile-plan-badge">免费版</span>
+                <span class="px-3 py-1 rounded-full bg-purple-500/20 text-purple-400 text-sm font-medium" id="profile-level-badge">Lv.1 新手</span>
+              </div>
+            </div>
+          </div>
+          <div class="mt-4">
+            <div class="flex justify-end mb-1.5" style="font-size:12px">
+              <span class="text-gray-400"><span id="profile-xp-current">0</span>/<span id="profile-xp-next">10</span> 经验</span>
+            </div>
+            <div class="glass-tube"><div id="profile-xp-bar" class="glass-tube-fill" style="width:0%"></div></div>
+          </div>
+        </div>
+        <div class="grid md:grid-cols-2 gap-6">
+          <div class="glass rounded-2xl p-6">
+            <h3 class="text-lg font-semibold text-white mb-4 flex items-center gap-2"><i class="fa-solid fa-crown text-brand-400"></i>套餐信息</h3>
+            <div class="space-y-3 text-sm">
+              <div class="flex justify-between items-center"><span class="text-gray-400">当前套餐</span><span class="text-white font-medium" id="profile-plan-name">免费版</span></div>
+              <div class="flex justify-between items-center"><span class="text-gray-400">上传额度</span><span class="text-white" id="profile-quota">100 次/日</span></div>
+              <div class="flex justify-between items-center"><span class="text-gray-400">到期时间</span><span class="text-white" id="profile-expire">永久</span></div>
+            </div>
+            <label class="block text-xs text-gray-500 mt-4 mb-1.5">切换套餐（演示）</label>
+            <select id="profile-plan-select" onchange="setPlan(this.value)" class="w-full px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-white text-sm outline-none">
+              <option value="free">免费版 · 100次/日</option>
+              <option value="basic">基础套餐 · ¥1 · 1000次</option>
+              <option value="pro">专业套餐 · ¥79.9 · 10000次</option>
+              <option value="enterprise">企业套餐 · ¥299 · 50000次</option>
+              <option value="monthly">月度版 · ¥9.9/月 · 5000次</option>
+              <option value="quarterly">季度版 · ¥26.9/季 · 18000次</option>
+              <option value="yearly">年度版 · ¥99/年 · 100000次</option>
+            </select>
+            <button onclick="router('pricing')" class="w-full mt-3 py-2.5 rounded-lg bg-brand-600 hover:bg-brand-500 text-white text-sm font-medium transition-colors">前往价格页</button>
+          </div>
+          <div class="glass rounded-2xl p-6">
+            <h3 class="text-lg font-semibold text-white mb-4 flex items-center gap-2"><i class="fa-solid fa-chart-simple text-brand-400"></i>用量统计</h3>
+            <div class="flex items-center gap-5">
+              <div class="relative flex-shrink-0">
+                <svg width="120" height="120" viewBox="0 0 120 120">
+                  <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="12"/>
+                  <circle id="pie-used" cx="60" cy="60" r="50" fill="none" stroke="url(#pieGrad)" stroke-width="12" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="314.16" transform="rotate(-90 60 60)"/>
+                  <defs>
+                    <linearGradient id="pieGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#f97316"/>
+                      <stop offset="100%" stop-color="#fb923c"/>
+                    </linearGradient>
+                  </defs>
+                </svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center">
+                  <span id="pie-pct" class="text-xl font-bold text-white">0%</span>
+                  <span class="text-xs text-gray-500">已用</span>
+                </div>
+              </div>
+              <div class="flex-1 space-y-2.5">
+                <div class="flex justify-between text-sm"><span class="text-gray-400">已上传图片</span><span class="text-white"><span id="profile-used">0</span> 张</span></div>
+                <div class="flex justify-between text-sm"><span class="text-gray-400">剩余额度</span><span class="text-white" id="profile-remaining">100 次</span></div>
+                <div class="flex justify-between text-sm"><span class="text-gray-400">存储占用</span><span class="text-white" id="profile-storage">0 MB</span></div>
+                <div class="flex justify-between text-sm"><span class="text-gray-400">额度使用率</span><span class="text-white" id="profile-usage-pct">0%</span></div>
+                <div class="flex justify-between text-sm"><span class="text-gray-400">浏览器配额</span><span class="text-white" id="profile-estimate">统计中…</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="glass rounded-2xl p-6 md:col-span-2">
+            <h3 class="text-lg font-semibold text-white mb-5 flex items-center gap-2"><i class="fa-solid fa-gear text-brand-400"></i>账号管理</h3>
+            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+              <div>
+                <label class="block text-sm text-gray-400 mb-1.5">邮箱 / 用户名</label>
+                <input type="text" id="profile-email-input" class="w-full px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-white text-sm outline-none" readonly />
+              </div>
+              <div>
+                <label class="block text-sm text-gray-400 mb-1.5">绑定邮箱</label>
+                <div class="flex gap-2">
+                  <input type="text" id="profile-bound-email" value="未绑定" class="flex-1 px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-white text-sm outline-none" readonly />
+                  <button onclick="showModal('email-modal')" class="px-3 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-white text-sm whitespace-nowrap transition-colors">绑定</button>
+                </div>
+              </div>
+              <div>
+                <label class="block text-sm text-gray-400 mb-1.5">手机号</label>
+                <div class="flex gap-2">
+                  <input type="text" id="profile-phone" value="未绑定" class="flex-1 px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-white text-sm outline-none" readonly />
+                  <button onclick="showToast('绑定手机号功能开发中','info')" class="px-3 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-white text-sm whitespace-nowrap transition-colors">绑定</button>
+                </div>
+              </div>
+              <div>
+                <label class="block text-sm text-gray-400 mb-1.5">登录密码</label>
+                <input type="password" value="••••••••" class="w-full px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-white text-sm outline-none" readonly />
+              </div>
+            </div>
+            <div class="mb-6">
+              <h4 class="text-sm font-medium text-white mb-3">多平台账号绑定</h4>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div class="flex items-center gap-3 p-3 rounded-lg bg-white/5">
+                  <i class="fa-brands fa-github text-xl text-gray-300"></i>
+                  <div class="flex-1 min-w-0"><div class="text-sm text-white">GitHub</div><div class="text-xs text-gray-500">未绑定</div></div>
+                  <button onclick="showToast('GitHub 绑定功能开发中','info')" class="text-xs text-brand-400 hover:text-brand-300">绑定</button>
+                </div>
+                <div class="flex items-center gap-3 p-3 rounded-lg bg-white/5">
+                  <i class="fa-brands fa-google text-xl text-gray-300"></i>
+                  <div class="flex-1 min-w-0"><div class="text-sm text-white">Google</div><div class="text-xs text-gray-500">未绑定</div></div>
+                  <button onclick="showToast('Google 绑定功能开发中','info')" class="text-xs text-brand-400 hover:text-brand-300">绑定</button>
+                </div>
+                <div class="flex items-center gap-3 p-3 rounded-lg bg-white/5">
+                  <i class="fa-brands fa-weixin text-xl text-gray-300"></i>
+                  <div class="flex-1 min-w-0"><div class="text-sm text-white">微信</div><div class="text-xs text-gray-500">未绑定</div></div>
+                  <button onclick="showToast('微信绑定功能开发中','info')" class="text-xs text-brand-400 hover:text-brand-300">绑定</button>
+                </div>
+                <div class="flex items-center gap-3 p-3 rounded-lg bg-white/5">
+                  <i class="fa-brands fa-qq text-xl text-gray-300"></i>
+                  <div class="flex-1 min-w-0"><div class="text-sm text-white">QQ</div><div class="text-xs text-gray-500">未绑定</div></div>
+                  <button onclick="showToast('QQ 绑定功能开发中','info')" class="text-xs text-brand-400 hover:text-brand-300">绑定</button>
+                </div>
+              </div>
+            </div>
+            <div class="mb-5">
+              <h4 class="text-sm font-medium text-white mb-3">登录设备管理</h4>
+              <div class="space-y-2">
+                <div class="flex items-center gap-3 p-3 rounded-lg bg-white/5">
+                  <i class="fa-solid fa-desktop text-gray-400 w-5"></i>
+                  <div class="flex-1 min-w-0">
+                    <div class="text-sm text-white">Windows · Chrome <span class="text-xs text-green-400 ml-1">当前设备</span></div>
+                    <div class="text-xs text-gray-500">广西贵港 · 刚刚活跃</div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-3 p-3 rounded-lg bg-white/5">
+                  <i class="fa-solid fa-mobile-screen text-gray-400 w-5"></i>
+                  <div class="flex-1 min-w-0">
+                    <div class="text-sm text-white">iOS · Safari</div>
+                    <div class="text-xs text-gray-500">广西南宁 · 2天前活跃</div>
+                  </div>
+                  <button onclick="this.closest('.flex.items-center').remove(); showToast('设备已下线','success')" class="text-xs text-red-400 hover:text-red-300 px-2 py-1 rounded transition-colors">下线</button>
+                </div>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-3">
+              <button onclick="showToast('修改密码功能开发中','info')" class="px-4 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-white text-sm transition-colors"><i class="fa-solid fa-key mr-1.5"></i>修改密码</button>
+              <button onclick="doLogout()" class="px-4 py-2 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 text-sm transition-colors"><i class="fa-solid fa-right-from-bracket mr-1.5"></i>退出登录</button>
+            </div>
+          </div>
+          <!-- 数据备份 -->
+          <div class="glass rounded-2xl p-6 md:col-span-2">
+            <h3 class="text-lg font-semibold text-white mb-2 flex items-center gap-2"><i class="fa-solid fa-database text-brand-400"></i>数据备份与迁移</h3>
+            <p class="text-xs text-gray-500 mb-4">演示版图片保存在浏览器 IndexedDB 中，清理浏览器数据会导致丢失。建议定期导出 JSON 备份（含图片本身，文件可能较大）；换浏览器 / 换电脑时可导入恢复。</p>
+            <div class="flex flex-wrap gap-3">
+              <button onclick="exportBackup()" class="px-4 py-2 rounded-lg bg-brand-600 hover:bg-brand-500 text-white text-sm transition-colors"><i class="fa-solid fa-file-export mr-1.5"></i>导出 JSON 备份</button>
+              <button onclick="document.getElementById('import-file').click()" class="px-4 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-white text-sm border border-white/10 transition-colors"><i class="fa-solid fa-file-import mr-1.5"></i>导入备份</button>
+              <input type="file" id="import-file" accept="application/json,.json" class="hidden" onchange="importBackup(this)" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 页底：版本号与政策协议 -->
+  <footer class="border-t border-white/5 py-5 mt-4">
+    <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-5 text-xs text-gray-500">
+      <span>光年云图 LightyearCloud <span class="text-brand-400">v0.5.2</span></span>
+      <span class="hidden sm:inline text-gray-600">·</span>
+      <button onclick="openPolicy('service')" class="hover:text-brand-400 transition-colors">服务协议</button>
+      <span class="hidden sm:inline text-gray-600">·</span>
+      <button onclick="openPolicy('privacy')" class="hover:text-brand-400 transition-colors">隐私政策</button>
+      <span class="hidden sm:inline text-gray-600">·</span>
+      <button onclick="PerfMon.togglePanel()" class="hover:text-brand-400 transition-colors">性能监控</button>
+      <span class="hidden sm:inline text-gray-600">·</span>
+      <span>© 2026 LightyearCloud</span>
+    </div>
+  </footer>
+
+  <!-- 政策协议弹窗 -->
+  <div id="policy-modal" class="fixed inset-0 z-[300] hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass rounded-2xl max-w-lg w-full max-h-[80vh] overflow-y-auto p-6 relative">
+      <button onclick="closePolicy()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      <h3 id="policy-title" class="text-lg font-semibold text-white mb-4"></h3>
+      <div id="policy-body" class="text-sm text-gray-400 space-y-3 leading-relaxed"></div>
+    </div>
+  </div>
+
+  <!-- 图片详情/操作弹窗（灯箱） -->
+  <div id="image-modal" class="fixed inset-0 z-[60] hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-6 relative">
+      <button onclick="closeModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center z-10"><i class="fa-solid fa-xmark"></i></button>
+      <div class="grid md:grid-cols-2 gap-6">
+        <div class="lightbox-stage rounded-xl overflow-hidden bg-dark-900 flex items-center justify-center min-h-[200px]">
+          <img id="modal-img" src="" alt="" class="max-w-full max-h-[50vh] object-contain" />
+          <button id="modal-prev" class="lightbox-nav" onclick="navigateModal(-1)" title="上一张（←）"><i class="fa-solid fa-chevron-left"></i></button>
+          <button id="modal-next" class="lightbox-nav" onclick="navigateModal(1)" title="下一张（→）"><i class="fa-solid fa-chevron-right"></i></button>
+        </div>
+        <div>
+          <h3 class="text-lg font-semibold text-white mb-1 break-all pr-8"><span id="modal-name"></span> <span id="modal-counter" class="text-xs text-gray-500 font-normal"></span></h3>
+          <div class="space-y-2 text-sm text-gray-400 mb-4">
+            <p>尺寸: <span id="modal-size-dim" class="text-white"></span></p>
+            <p>大小: <span id="modal-size-byte" class="text-white"></span><span id="modal-orig-size" class="text-gray-500 text-xs"></span></p>
+            <p>时间: <span id="modal-time" class="text-white"></span></p>
+            <p>类型: <span id="modal-type" class="text-white"></span></p>
+          </div>
+          <!-- 管理：重命名 / 分类 / 私密 -->
+          <div class="space-y-2.5 mb-4 p-3 rounded-xl bg-white/5 border border-white/10">
+            <label class="text-xs text-gray-500">文件名</label>
+            <div class="flex gap-2">
+              <input id="modal-name-edit" class="flex-1 bg-dark-700 border border-white/10 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-brand-500" />
+              <button onclick="saveImageMeta()" class="px-3 py-2 rounded-lg bg-brand-600 hover:bg-brand-500 text-white text-xs whitespace-nowrap">保存</button>
+            </div>
+            <div class="flex items-center gap-2">
+              <select id="modal-folder-select" class="flex-1 bg-dark-700 border border-white/10 rounded-lg px-2 py-2 text-xs text-white focus:outline-none focus:border-brand-500"></select>
+              <label class="flex items-center gap-1.5 text-xs text-gray-400 whitespace-nowrap cursor-pointer">
+                <input type="checkbox" id="modal-private" class="accent-brand-500" onchange="saveImageMeta()" /> 私密
+              </label>
+            </div>
+          </div>
+          <div class="space-y-3">
+            <div>
+              <label class="text-xs text-gray-500">直链（URL）</label>
+              <div class="flex gap-2 mt-1">
+                <input id="modal-url" readonly class="flex-1 bg-dark-700 border border-white/10 rounded-lg px-3 py-2 text-xs text-white" />
+                <button onclick="copyInput('modal-url', this)" class="px-3 py-2 rounded-lg bg-brand-600 hover:bg-brand-500 text-white text-xs"><i class="fa-regular fa-copy"></i></button>
+              </div>
+            </div>
+            <div>
+              <label class="text-xs text-gray-500">二维码</label>
+              <div id="modal-qrcode" class="mt-2 p-3 bg-white rounded-lg inline-block"></div>
+            </div>
+            <div class="flex gap-2 pt-2">
+              <button onclick="deleteCurrentImage()" class="flex-1 py-2 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 text-sm border border-red-500/20"><i class="fa-solid fa-trash-can mr-1"></i> 删除</button>
+              <button onclick="downloadCurrentImage()" class="flex-1 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-white text-sm border border-white/10"><i class="fa-solid fa-download mr-1"></i> 下载</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast 通知 -->
+  <div id="toast-container" class="fixed top-20 left-1/2 -translate-x-1/2 z-[400] space-y-2"></div>
+
+  <!-- 图库批量操作浮动条 -->
+  <div id="batch-bar" class="glass rounded-2xl px-4 py-3 flex items-center gap-3 text-sm shadow-2xl border border-brand-500/30">
+    <span class="text-gray-300">已选 <b id="batch-count" class="text-brand-400">0</b> 张</span>
+    <span class="w-px h-5 bg-white/10"></span>
+    <select id="batch-folder" class="px-2 py-1.5 rounded-lg bg-dark-700 border border-white/10 text-xs text-white focus:outline-none focus:border-brand-500">
+      <option value="">移动到分类…</option>
+    </select>
+    <button onclick="batchDelete()" class="px-3 py-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 text-xs border border-red-500/20 whitespace-nowrap"><i class="fa-solid fa-trash-can mr-1"></i>批量删除</button>
+    <button onclick="clearSelection()" class="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-gray-300 text-xs whitespace-nowrap">取消选择</button>
+  </div>
+
+  <!-- 全窗口拖放遮罩 -->
+  <div id="drag-overlay">
+    <div class="drag-box">
+      <i class="fa-solid fa-cloud-arrow-up text-5xl"></i>
+      <div>松开鼠标即可上传</div>
+      <div class="text-sm font-normal opacity-80">JPG / PNG / WEBP / GIF / SVG · 单次最多 50 张</div>
+    </div>
+  </div>
+
+  <script>
+    // ===== 数据层 =====
+    const DB_NAME = 'LightyearImgDB';
+    const DB_VERSION = 1;
+    let db;
+    let currentImageId = null;
+    let galleryView = 'list';
+    let selectedIds = new Set();   // 图库多选
+    let modalList = [], modalIdx = -1; // 灯箱浏览队列
+    let galleryFiltered = [];      // 当前图库筛选结果（供行内 onclick 打开灯箱）
+
+    const request = indexedDB.open(DB_NAME, DB_VERSION);
+    request.onerror = () => showToast('数据库打开失败', 'error');
+    // 启动只做一次全量扫描，统计与命名迁移复用同一份数据；
+    // 图库/历史页初始隐藏，切换到对应页时才渲染，避免启动时白建两套隐藏 DOM
+    request.onsuccess = async (e) => {
+      db = e.target.result;
+      const images = await getAllImages();
+      applyView('list');
+      updateStats(images);
+      migrateDefaultNames(images);
+    };
+    request.onupgradeneeded = (e) => {
+      const d = e.target.result;
+      if (!d.objectStoreNames.contains('images')) {
+        const store = d.createObjectStore('images', { keyPath: 'id' });
+        store.createIndex('folder', 'folder', { unique: false });
+        store.createIndex('deleted', 'deleted', { unique: false });
+      }
+      if (!d.objectStoreNames.contains('folders')) {
+        d.createObjectStore('folders', { keyPath: 'name' });
+      }
+    };
+
+    function tx(store, mode = 'readonly') { return db.transaction(store, mode).objectStore(store); }
+    function putRecord(record) {
+      return new Promise((res, rej) => { const r = tx('images', 'readwrite').put(record); r.onsuccess = () => res(); r.onerror = () => rej(r.error); });
+    }
+    function getImage(id) {
+      return new Promise(res => { const r = tx('images').get(id); r.onsuccess = () => res(r.result); });
+    }
+    // HTML 转义：文件名 / 分类名等用户内容插入 innerHTML 前必须转义，防止破坏布局与 XSS
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, ch => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[ch]));
+    }
+
+    // ===== 路由 =====
+    function router(page) {
+      document.querySelectorAll('main > section').forEach(s => s.classList.add('hidden'));
+      document.getElementById('page-' + page).classList.remove('hidden');
+      document.querySelectorAll('nav button[id^="nav-"]').forEach(b => b.classList.remove('nav-active'));
+      const nav = document.getElementById('nav-' + page);
+      if (nav) nav.classList.add('nav-active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (page === 'gallery') renderGallery();
+      if (page === 'history') renderHistory();
+      if (page === 'profile') renderProfile();
+    }
+    function toggleMobileMenu() { document.getElementById('mobile-menu').classList.toggle('hidden'); }
+
+    // ===== 主题切换 =====
+    function applyThemeIcon() {
+      const i = document.querySelector('#theme-btn i');
+      if (i) i.className = document.body.classList.contains('light') ? 'fa-solid fa-sun text-gray-300' : 'fa-solid fa-moon text-gray-300';
+    }
+    function toggleTheme() {
+      const light = document.body.classList.toggle('light');
+      localStorage.setItem('ly_theme', light ? 'light' : 'dark');
+      applyThemeIcon();
+      showToast(light ? '已切换亮色主题' : '已切换暗色主题', 'success');
+    }
+    // 亮色为主题默认（未显式选择暗色时以亮色加载）
+    if (localStorage.getItem('ly_theme') !== 'dark') document.body.classList.add('light');
+    applyThemeIcon();
+
+    // ===== 背景材质切换 =====
+    const BG_MODES = ['默认网格', '流体光斑', '极简纯色'];
+    let bgMode = parseInt(localStorage.getItem('ly_bg') || '0');
+    function applyBg() {
+      document.body.classList.remove('bg-flow', 'bg-plain');
+      if (bgMode === 1) document.body.classList.add('bg-flow');
+      else if (bgMode === 2) document.body.classList.add('bg-plain');
+    }
+    function cycleBg() {
+      bgMode = (bgMode + 1) % BG_MODES.length;
+      localStorage.setItem('ly_bg', String(bgMode));
+      applyBg();
+      showToast('背景材质：' + BG_MODES[bgMode], 'info');
+    }
+    applyBg();
+
+    // ===== 价格计费方式切换 =====
+    function setPriceMode(mode) {
+      const pack = document.getElementById('price-pack');
+      const time = document.getElementById('price-time');
+      const tp = document.getElementById('price-tab-pack');
+      const tt = document.getElementById('price-tab-time');
+      pack.classList.toggle('hidden', mode !== 'pack');
+      time.classList.toggle('hidden', mode !== 'time');
+      tp.className = 'px-5 py-2 rounded-md text-sm transition-colors ' + (mode === 'pack' ? 'bg-brand-600 text-white' : 'text-gray-400 hover:text-white');
+      tt.className = 'px-5 py-2 rounded-md text-sm transition-colors ' + (mode === 'time' ? 'bg-brand-600 text-white' : 'text-gray-400 hover:text-white');
+    }
+
+    // ===== 上传处理 =====
+    const dropZone = document.getElementById('drop-zone');
+    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(e => { dropZone.addEventListener(e, preventDefaults, false); });
+    function preventDefaults(e) { e.preventDefault(); e.stopPropagation(); }
+    dropZone.addEventListener('dragenter', () => dropZone.classList.add('dragover'));
+    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+    dropZone.addEventListener('drop', (e) => { dropZone.classList.remove('dragover'); hideDragOverlay(); handleFiles(e.dataTransfer.files); });
+
+    // ===== 全窗口拖放上传 =====
+    function dragHasFiles(e) { return e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files'); }
+    let dragDepth = 0;
+    function showDragOverlay() { document.getElementById('drag-overlay').classList.add('show'); }
+    function hideDragOverlay() { dragDepth = 0; document.getElementById('drag-overlay').classList.remove('show'); }
+    window.addEventListener('dragenter', (e) => { if (!dragHasFiles(e)) return; e.preventDefault(); dragDepth++; showDragOverlay(); });
+    window.addEventListener('dragover', (e) => { if (dragHasFiles(e)) e.preventDefault(); });
+    window.addEventListener('dragleave', () => { dragDepth = Math.max(0, dragDepth - 1); if (dragDepth === 0) document.getElementById('drag-overlay').classList.remove('show'); });
+    window.addEventListener('drop', (e) => { e.preventDefault(); hideDragOverlay(); if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) handleFiles(e.dataTransfer.files); });
+
+    // ===== Ctrl+V 粘贴上传（焦点在输入框时不劫持） =====
+    window.addEventListener('paste', (e) => {
+      const t = e.target;
+      if (t && ['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName)) return;
+      if (t && t.isContentEditable) return;
+      const items = e.clipboardData && e.clipboardData.items;
+      if (!items) return;
+      const files = [];
+      for (const it of items) {
+        if (it.kind === 'file' && it.type.startsWith('image/')) {
+          const f = it.getAsFile();
+          if (f) files.push(f);
+        }
+      }
+      if (files.length) { e.preventDefault(); handleFiles(files); }
+    });
+
+    const MAX_BATCH = 50;
+    const MAX_SIZE = 20 * 1024 * 1024;
+
+    function handleFiles(fileList) {
+      let files = Array.from(fileList).filter(f => f.type.startsWith('image/'));
+      if (!files.length) return showToast('未检测到图片文件', 'error');
+      const oversize = files.filter(f => f.size > MAX_SIZE);
+      oversize.forEach(f => showToast(f.name + ' 超过 20MB，已跳过', 'error'));
+      files = files.filter(f => f.size <= MAX_SIZE);
+      if (!files.length) return;
+      if (files.length > MAX_BATCH) {
+        showToast(`单次最多上传 ${MAX_BATCH} 张，已自动截取前 ${MAX_BATCH} 张`, 'error');
+        files = files.slice(0, MAX_BATCH);
+      }
+      if (!localStorage.getItem('ly_user')) {
+        pendingUpload = files;
+        showLoginPage(function() { if (pendingUpload) { const f = pendingUpload; pendingUpload = null; processUpload(f); } });
+        return;
+      }
+      processUpload(files);
+    }
+
+    async function processUpload(files) {
+      const progress = document.getElementById('upload-progress');
+      const bar = document.getElementById('progress-bar');
+      const percent = document.getElementById('progress-percent');
+      const count = document.getElementById('progress-count');
+      progress.classList.remove('hidden');
+
+      const wantWatermark = document.getElementById('watermark-check').checked;
+      if (wantWatermark && files.some(f => f.type === 'image/gif' || f.type === 'image/svg+xml')) {
+        showToast('GIF / SVG 为保留动画 / 矢量效果，将跳过重绘（水印）', 'info');
+      }
+
+      const cards = files.map(createUploadCard);
+      let okCount = 0, failCount = 0, done = 0;
+
+      for (let i = 0; i < files.length; i++) {
+        const f = files[i];
+        count.textContent = `${done}/${files.length}`;
+        PerfMon.mark('up_' + i);
+        try {
+          const record = await uploadOne(f);
+          fillUploadCard(cards[i], 'success', record);
+          okCount++;
+          PerfMon.recordUpload(PerfMon.measure('up_' + i), f.size);
+        } catch (err) {
+          fillUploadCard(cards[i], 'error', null, f, err);
+          failCount++;
+          PerfMon.measure('up_' + i);
+        }
+        done++;
+        const p = Math.round((done / files.length) * 100);
+        bar.style.width = p + '%';
+        percent.textContent = p + '%';
+        count.textContent = `${done}/${files.length}`;
+      }
+
+      setTimeout(() => { progress.classList.add('hidden'); bar.style.width = '0%'; percent.textContent = '0%'; }, 800);
+      updateStats();
+      if (failCount === 0) showToast(`成功上传 ${okCount} 张图片`, 'success');
+      else showToast(`上传完成：成功 ${okCount} 张，失败 ${failCount} 张（可在卡片上重试）`, failCount ? 'info' : 'success');
+    }
+
+    // 单张上传：读取 → 压缩/水印重绘 → 入 IndexedDB；失败抛出由卡片重试
+    async function uploadOne(f) {
+      const rawDataUrl = await readFile(f);
+      const compress = document.getElementById('compress-check').checked;
+      const isPrivate = document.getElementById('private-check').checked;
+      const wantWatermark = document.getElementById('watermark-check').checked;
+      const isGif = f.type === 'image/gif';
+      const isSvg = f.type === 'image/svg+xml';
+      const needResize = compress && f.size > 500 * 1024;
+      const doWatermark = wantWatermark && !isGif && !isSvg;
+
+      let finalData = rawDataUrl;
+      let watermarked = false;
+      if (needResize || doWatermark) {
+        const wmText = (document.getElementById('watermark-text').value || '').trim()
+          || localStorage.getItem('ly_user') || 'LightyearCloud';
+        try {
+          finalData = await redrawWithTimeout(rawDataUrl, {
+            resize: needResize, watermark: doWatermark, sourceType: f.type, text: wmText
+          });
+          watermarked = doWatermark;
+        } catch (e) {
+          if (e.message === 'redraw_timeout') {
+            showToast(f.name + ' 处理超时（>' + (COMPRESS_TIMEOUT / 1000) + 's），已使用原图', 'info');
+            finalData = rawDataUrl;
+          } else {
+            throw e;
+          }
+        }
+      }
+
+      const img = await loadImage(finalData);
+      const id = 'ly_' + Math.random().toString(36).substr(2, 9);
+      // 重绘可能改变实际格式（无透明 PNG → JPEG），以产物 data URL 的 MIME 为准
+      const mimeMatch = /^data:([\w/+.-]+);/.exec(finalData);
+      const finalType = mimeMatch ? mimeMatch[1] : f.type;
+      const record = {
+        id,
+        name: normalizeFileName(f.name),
+        size: dataUrlBytes(finalData) || f.size,
+        origSize: f.size,
+        type: finalType,
+        width: img.naturalWidth || img.width,
+        height: img.naturalHeight || img.height,
+        dataUrl: finalData,
+        folder: '默认',
+        createdAt: Date.now(),
+        deleted: false,
+        private: isPrivate,
+        watermarked: watermarked,
+        url: 'https://i.lightyearimg.com/' + id + '.' + extFromType(finalType)
+      };
+      await putRecord(record);
+      return record;
+    }
+
+    // ===== 上传结果卡片（加载中 / 成功 / 失败可重试） =====
+    function createUploadCard(file) {
+      document.getElementById('upload-results-head').classList.remove('hidden');
+      const container = document.getElementById('upload-results');
+      const el = document.createElement('div');
+      el.className = 'glass rounded-xl p-4 flex flex-col sm:flex-row gap-4 items-start sm:items-center fade-in up-card';
+      el.dataset.state = 'loading';
+      el.innerHTML = `
+        <div class="shrink-0 w-16 h-16">
+          <div class="up-thumb w-full h-full rounded-lg bg-dark-700 border border-white/10 flex items-center justify-center">
+            <div class="up-spin"></div>
+          </div>
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="text-sm font-medium text-white truncate up-name">${esc(file.name)}</div>
+          <div class="text-xs text-gray-500 up-meta">${formatBytes(file.size)} · 处理中…</div>
+        </div>
+        <div class="up-actions w-full sm:w-auto"></div>`;
+      container.prepend(el);
+      checkUploadTip();
+      return el;
+    }
+
+    function fillUploadCard(card, state, record, file, err) {
+      card.dataset.state = state;
+      const thumb = card.querySelector('.up-thumb');
+      const nameEl = card.querySelector('.up-name');
+      const metaEl = card.querySelector('.up-meta');
+      const actions = card.querySelector('.up-actions');
+      if (state === 'success') {
+        thumb.className = 'up-thumb w-full h-full rounded-lg bg-dark-700 border border-white/10 overflow-hidden relative';
+        thumb.innerHTML = `
+          <img src="${record.dataUrl}" class="w-full h-full object-cover" />
+          <span class="absolute -top-1 -right-1 px-1.5 py-0.5 rounded-full bg-green-500 text-white text-[9px] font-medium shadow shadow-green-500/30 whitespace-nowrap z-10">已上传</span>`;
+        nameEl.textContent = record.name;
+        const tags = [];
+        if (record.private) tags.push('<span class="up-mini-tag bg-amber-500/15 text-amber-400"><i class="fa-solid fa-lock mr-0.5"></i>私密</span>');
+        if (record.watermarked) tags.push('<span class="up-mini-tag bg-purple-500/15 text-purple-400">水印</span>');
+        const savedNote = record.origSize && record.size < record.origSize * 0.95
+          ? ` <span class="text-green-400">（原图 ${formatBytes(record.origSize)}）</span>` : '';
+        metaEl.innerHTML = `${formatBytes(record.size)} · ${record.width}×${record.height}${savedNote} ${tags.join(' ')}`;
+        actions.innerHTML = `
+          <div class="flex flex-wrap gap-2">
+            <button onclick="copyText('${record.url}', this)" class="px-3 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-500 text-white text-xs shadow shadow-brand-500/20" title="复制图片直链"><i class="fa-regular fa-copy mr-1"></i>复制直链</button>
+            <button onclick="removeUploadCard(this, '${record.id}')" class="px-3 py-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 text-xs border border-red-500/20" title="删除这张图片"><i class="fa-regular fa-trash-can mr-1"></i>删除</button>
+            <button onclick="openModal('${record.id}')" class="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-white text-xs border border-white/10" title="查看详情与二维码"><i class="fa-solid fa-expand mr-1"></i>详情</button>
+          </div>`;
+      } else {
+        thumb.className = 'up-thumb w-full h-full rounded-lg bg-red-500/10 border border-red-500/30 flex items-center justify-center';
+        thumb.innerHTML = '<i class="fa-solid fa-triangle-exclamation text-red-400"></i>';
+        metaEl.innerHTML = '<span class="text-red-400">' + esc(err && err.message ? err.message : '处理失败') + '</span>';
+        actions.innerHTML = `
+          <div class="flex flex-wrap gap-2">
+            <button class="retry-btn px-3 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-500 text-white text-xs"><i class="fa-solid fa-rotate-right mr-1"></i>重试</button>
+            <button onclick="dismissUploadCard(this)" class="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-gray-300 text-xs border border-white/10">移除</button>
+          </div>`;
+        actions.querySelector('.retry-btn').addEventListener('click', async () => {
+          thumb.className = 'up-thumb w-full h-full rounded-lg bg-dark-700 border border-white/10 flex items-center justify-center';
+          thumb.innerHTML = '<div class="up-spin"></div>';
+          metaEl.textContent = '处理中…';
+          actions.innerHTML = '';
+          try {
+            const rec = await uploadOne(file);
+            fillUploadCard(card, 'success', rec);
+            updateStats();
+          } catch (e2) {
+            fillUploadCard(card, 'error', null, file, e2);
+          }
+        });
+      }
+    }
+
+    async function removeUploadCard(btn, id) {
+      if (!confirm('确定删除这张图片？')) return;
+      const img = await getImage(id);
+      if (img) { img.deleted = true; await putRecord(img); }
+      const card = btn.closest('.up-card');
+      if (card) { card.style.opacity = '0'; card.style.transform = 'translateX(20px)'; setTimeout(() => { card.remove(); checkUploadTip(); }, 250); }
+      updateStats();
+      renderHistory();
+      showToast('图片已删除', 'success');
+    }
+    function dismissUploadCard(btn) {
+      const card = btn.closest('.up-card');
+      if (card) card.remove();
+      checkUploadTip();
+    }
+
+    function clearUploadResults() {
+      document.getElementById('upload-results').innerHTML = '';
+      checkUploadTip();
+    }
+    function checkUploadTip() {
+      const container = document.getElementById('upload-results');
+      const tip = document.getElementById('upload-results-tip');
+      const head = document.getElementById('upload-results-head');
+      const empty = container.children.length === 0;
+      if (tip) tip.classList.toggle('hidden', empty);
+      if (head) head.classList.toggle('hidden', empty);
+    }
+
+    function readFile(file) {
+      return new Promise((res, rej) => { const r = new FileReader(); r.onload = e => res(e.target.result); r.onerror = rej; r.readAsDataURL(file); });
+    }
+    function loadImage(src) { return new Promise((res, rej) => { const img = new Image(); img.onload = () => res(img); img.onerror = rej; img.src = src; }); }
+    function extFromType(type) {
+      const map = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/gif': 'gif', 'image/webp': 'webp', 'image/svg+xml': 'svg' };
+      return map[type] || 'png';
+    }
+    function dataUrlBytes(s) {
+      try { const b = s.slice(s.indexOf(',') + 1).replace(/=+$/, ''); return Math.floor((b.length * 3) / 4); }
+      catch (e) { return 0; }
+    }
+    let _webpSupported = null;
+    function supportsWebp() {
+      if (_webpSupported !== null) return _webpSupported;
+      const c = document.createElement('canvas');
+      c.width = c.height = 1;
+      _webpSupported = c.toDataURL('image/webp').startsWith('image/webp');
+      return _webpSupported;
+    }
+
+    // 统一图片重绘：长边压缩 + 平铺水印；保留 PNG 透明，不透明 PNG 转 JPEG 省体积
+    async function processImage(dataUrl, opts) {
+      const img = await loadImage(dataUrl);
+      const max = 1920;
+      let w = img.naturalWidth || img.width;
+      let h = img.naturalHeight || img.height;
+      if (opts.resize && Math.max(w, h) > max) {
+        const r = max / Math.max(w, h);
+        w = Math.round(w * r); h = Math.round(h * r);
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = w; canvas.height = h;
+      const c = canvas.getContext('2d');
+      c.drawImage(img, 0, 0, w, h);
+
+      let mime = opts.sourceType === 'image/jpeg' ? 'image/jpeg'
+        : opts.sourceType === 'image/webp' && supportsWebp() ? 'image/webp'
+        : 'image/png';
+
+      // 无 Alpha 通道的 PNG 转 JPEG，显著减小体积
+      if (mime === 'image/png') {
+        try {
+          const data = c.getImageData(0, 0, w, h).data;
+          let hasAlpha = false;
+          for (let i = 3; i < data.length; i += 4096) {
+            if (data[i] < 255) { hasAlpha = true; break; }
+          }
+          if (!hasAlpha) mime = 'image/jpeg';
+        } catch (e2) { /* 跨域等异常时保守保留 PNG */ }
+      }
+      if (mime === 'image/jpeg') {
+        c.globalCompositeOperation = 'destination-over';
+        c.fillStyle = '#ffffff';
+        c.fillRect(0, 0, w, h);
+        c.globalCompositeOperation = 'source-over';
+      }
+      if (opts.watermark) drawWatermark(c, w, h, opts.text);
+      return mime === 'image/png' ? canvas.toDataURL(mime) : canvas.toDataURL(mime, mime === 'image/webp' ? 0.82 : 0.85);
+    }
+
+    function drawWatermark(c, w, h, text) {
+      const fontSize = Math.max(14, Math.round(Math.min(w, h) / 20));
+      c.save();
+      c.font = `600 ${fontSize}px Inter, 'Noto Sans SC', sans-serif`;
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      c.translate(w / 2, h / 2);
+      c.rotate(-Math.PI / 6);
+      c.fillStyle = 'rgba(110,110,110,.22)';
+      c.strokeStyle = 'rgba(255,255,255,.35)';
+      c.lineWidth = 2;
+      const gapX = c.measureText(text).width + 90;
+      const gapY = fontSize * 4.5;
+      for (let y = -h; y < h; y += gapY) {
+        for (let x = -w; x < w; x += gapX) {
+          c.strokeText(text, x, y);
+          c.fillText(text, x, y);
+        }
+      }
+      c.restore();
+    }
+
+    // ===== 图库 =====
+    async function getAllImages() {
+      return new Promise(res => {
+        const items = [];
+        const cursor = tx('images').openCursor();
+        cursor.onsuccess = (e) => { const c = e.target.result; if (c) { if (!c.value.deleted) items.push(c.value); c.continue(); } else res(items); };
+      });
+    }
+    async function getAllFolders() {
+      return new Promise(res => {
+        const items = [];
+        const cursor = tx('folders').openCursor();
+        cursor.onsuccess = (e) => { const c = e.target.result; if (c) { items.push(c.value.name); c.continue(); } else res(items); };
+      });
+    }
+
+    async function renderGallery() {
+      const images = await getAllImages();
+      const folders = await getAllFolders();
+      const search = document.getElementById('gallery-search').value.toLowerCase().trim();
+      const folderFilter = document.getElementById('folder-filter').value;
+      const privacyFilter = document.getElementById('privacy-filter').value;
+      const sort = document.getElementById('gallery-sort').value;
+      let filtered = images.filter(i => {
+        if (folderFilter && (i.folder || '默认') !== folderFilter) return false;
+        if (privacyFilter === 'private' && !i.private) return false;
+        if (privacyFilter === 'public' && i.private) return false;
+        if (search) {
+          const hay = (i.name + ' ' + (i.folder || '')).toLowerCase();
+          if (!hay.includes(search)) return false;
+        }
+        return true;
+      });
+
+      const sortMap = {
+        'newest': (a, b) => b.createdAt - a.createdAt,
+        'oldest': (a, b) => a.createdAt - b.createdAt,
+        'name-asc': (a, b) => a.name.localeCompare(b.name),
+        'name-desc': (a, b) => b.name.localeCompare(a.name),
+        'size-smallest': (a, b) => a.size - b.size,
+        'size-largest': (a, b) => b.size - a.size,
+      };
+      filtered.sort(sortMap[sort] || sortMap['newest']);
+      galleryFiltered = filtered;
+
+      const select = document.getElementById('folder-filter');
+      const current = select.value;
+      select.innerHTML = '<option value="">全部分类</option>' + ['默认', ...folders].map(f => `<option value="${esc(f)}" ${f === current ? 'selected' : ''}>${esc(f)}</option>`).join('');
+
+      const grid = document.getElementById('gallery-grid');
+      const empty = document.getElementById('gallery-empty');
+      grid.innerHTML = '';
+      if (!filtered.length) {
+        empty.classList.remove('hidden');
+        const hasAny = images.length > 0;
+        const p = empty.querySelector('p');
+        if (p) p.textContent = hasAny ? '没有匹配结果' : '图库为空，去上传第一张图片吧';
+        const gub = document.getElementById('go-upload-btn');
+        if (gub) gub.style.display = hasAny ? 'none' : '';
+        updateBatchBar();
+        return;
+      }
+      empty.classList.add('hidden');
+
+      if (galleryView === 'list') {
+        const head = document.createElement('div');
+        head.className = 'ly-list-head';
+        const allChecked = filtered.every(i => selectedIds.has(i.id));
+        head.innerHTML = `
+          <span><input type="checkbox" class="ly-row-check" ${allChecked ? 'checked' : ''} title="全选/取消全选" onchange="toggleSelectAll(this.checked)" /></span>
+          <span>预览</span><span>文件名</span><span>尺寸</span><span>大小</span><span>分类</span><span>上传时间</span><span>操作</span>`;
+        grid.appendChild(head);
+      }
+      filtered.forEach(img => {
+        const checked = selectedIds.has(img.id);
+        const card = document.createElement('div');
+        const folderName = esc(img.folder || '默认');
+        const privateLock = img.private ? '<i class="fa-solid fa-lock text-amber-400/90 text-[11px] ml-1" title="私密"></i>' : '';
+        if (galleryView === 'list') {
+          card.className = 'ly-list-row';
+          card.onclick = () => openModal(img.id, filtered);
+          card.innerHTML = `
+            <span><input type="checkbox" class="ly-row-check" ${checked ? 'checked' : ''} onclick="event.stopPropagation()" onchange="toggleSelect('${img.id}', this.checked)" /></span>
+            <img src="${img.dataUrl}" class="ly-list-thumb" loading="lazy" />
+            <div class="ly-list-name" title="${esc(img.name)}">${esc(img.name)}</div>
+            <div class="ly-list-dim">${img.width}×${img.height}</div>
+            <div class="ly-list-size">${formatBytes(img.size)}</div>
+            <div class="ly-list-folder"><span class="ly-tag">${folderName}</span>${privateLock}</div>
+            <div class="ly-list-time">${new Date(img.createdAt).toLocaleString()}</div>
+            <div class="ly-list-ops">
+              <button class="ly-op" onclick="event.stopPropagation(); copyText('${img.url}', this)">复制</button>
+              <button class="ly-op" onclick="event.stopPropagation(); openModal('${img.id}', galleryFiltered)">详情</button>
+              <button class="ly-op danger" onclick="event.stopPropagation(); deleteById('${img.id}')">删除</button>
+            </div>`;
+        } else {
+          card.className = 'glass rounded-xl overflow-hidden card-hover cursor-pointer group relative';
+          card.onclick = () => openModal(img.id, filtered);
+          card.innerHTML = `
+            <div class="aspect-square bg-dark-900 relative overflow-hidden">
+              <div class="sel-check ${checked ? 'on' : ''}" onclick="event.stopPropagation(); toggleSelect('${img.id}', !this.classList.contains('on'))"><i class="fa-solid fa-check text-xs"></i></div>
+              ${img.private ? '<div class="corner-badge"><i class="fa-solid fa-lock"></i> 私密</div>' : ''}
+              <img src="${img.dataUrl}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" loading="lazy" />
+              <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-3 pointer-events-none">
+                <div class="text-xs text-white truncate">${esc(img.name)}</div>
+              </div>
+            </div>
+            <div class="p-3 flex items-center justify-between gap-2">
+              <span class="text-xs text-gray-500 truncate">${folderName} · ${formatBytes(img.size)}</span>
+              <button onclick="event.stopPropagation(); copyText('${img.url}', this)" class="text-brand-400 hover:text-brand-300 text-xs shrink-0"><i class="fa-regular fa-copy"></i></button>
+            </div>`;
+        }
+        grid.appendChild(card);
+      });
+      updateBatchBar();
+    }
+
+    // 只恢复视图状态（按钮高亮 / 容器布局），不触发渲染；启动时用
+    function applyView(view) {
+      galleryView = view;
+      document.getElementById('btn-grid').className = view === 'grid' ? 'px-3 py-2 rounded-lg bg-brand-600 text-white text-sm' : 'px-3 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-sm';
+      document.getElementById('btn-list').className = view === 'list' ? 'px-3 py-2 rounded-lg bg-brand-600 text-white text-sm' : 'px-3 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-sm';
+      const grid = document.getElementById('gallery-grid');
+      grid.className = view === 'grid' ? 'grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4' : 'space-y-3';
+    }
+    function setView(view) {
+      applyView(view);
+      renderGallery();
+    }
+
+    // ===== 多选与批量操作 =====
+    function toggleSelect(id, on) {
+      if (on) selectedIds.add(id); else selectedIds.delete(id);
+      renderGallery();
+    }
+    async function toggleSelectAll(on) {
+      const images = await getAllImages();
+      const search = document.getElementById('gallery-search').value.toLowerCase().trim();
+      const folderFilter = document.getElementById('folder-filter').value;
+      const privacyFilter = document.getElementById('privacy-filter').value;
+      images.forEach(i => {
+        if (folderFilter && (i.folder || '默认') !== folderFilter) return;
+        if (privacyFilter === 'private' && !i.private) return;
+        if (privacyFilter === 'public' && i.private) return;
+        if (search && !(i.name + ' ' + (i.folder || '')).toLowerCase().includes(search)) return;
+        if (on) selectedIds.add(i.id); else selectedIds.delete(i.id);
+      });
+      renderGallery();
+    }
+    function clearSelection() {
+      selectedIds.clear();
+      updateBatchBar();
+      renderGallery();
+    }
+    async function updateBatchBar() {
+      const bar = document.getElementById('batch-bar');
+      const n = selectedIds.size;
+      document.getElementById('batch-count').textContent = n;
+      bar.classList.toggle('show', n > 0);
+      if (n > 0) {
+        const folders = await getAllFolders();
+        document.getElementById('batch-folder').innerHTML =
+          '<option value="">移动到分类…</option>' + ['默认', ...folders].map(f => `<option value="${esc(f)}">${esc(f)}</option>`).join('');
+      }
+    }
+    async function batchMove(folder) {
+      if (!folder || !selectedIds.size) return;
+      const ids = new Set(selectedIds);
+      const images = await getAllImages();
+      for (const img of images) {
+        if (ids.has(img.id)) { img.folder = folder; await putRecord(img); }
+      }
+      showToast(`已将 ${ids.size} 张图片移动到「${folder}」`, 'success');
+      selectedIds.clear();
+      renderGallery();
+    }
+    async function batchDelete() {
+      if (!selectedIds.size) return;
+      const n = selectedIds.size;
+      if (!confirm(`确定删除选中的 ${n} 张图片？删除后不可恢复。`)) return;
+      const ids = new Set(selectedIds);
+      for (const id of ids) {
+        const img = await getImage(id);
+        if (img) { img.deleted = true; await putRecord(img); }
+      }
+      selectedIds.clear();
+      renderGallery(); renderHistory(); updateStats();
+      showToast(`已删除 ${n} 张图片`, 'success');
+    }
+
+    async function createFolder() {
+      const name = prompt('输入分类名称：');
+      if (!name) return;
+      const folders = await getAllFolders();
+      if (folders.includes(name) || name === '默认') return showToast('分类已存在', 'error');
+      await new Promise((res, rej) => { const r = tx('folders', 'readwrite').put({ name }); r.onsuccess = res; r.onerror = rej; });
+      renderGallery();
+      showToast('分类已创建', 'success');
+    }
+
+    // ===== 历史 =====
+    let historySorted = [];
+    async function renderHistory() {
+      const images = await getAllImages();
+      images.sort((a, b) => b.createdAt - a.createdAt);
+      historySorted = images;
+      const tbody = document.getElementById('history-list');
+      tbody.innerHTML = '';
+      images.forEach(img => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-white/5 cursor-pointer';
+        tr.onclick = () => openModal(img.id, historySorted);
+        tr.innerHTML = `
+          <td class="px-4 py-3"><img src="${img.dataUrl}" class="w-10 h-10 rounded object-cover border border-white/10" loading="lazy" decoding="async" /></td>
+          <td class="px-4 py-3 text-white truncate max-w-[150px]">${esc(img.name)} ${img.private ? '<i class="fa-solid fa-lock text-amber-400/90 text-[10px] ml-1"></i>' : ''}</td>
+          <td class="px-4 py-3 text-gray-400">${formatBytes(img.size)}</td>
+          <td class="px-4 py-3 text-gray-400">${new Date(img.createdAt).toLocaleString()}</td>
+          <td class="px-4 py-3" onclick="event.stopPropagation()">
+            <button onclick="copyText('${img.url}', this)" class="text-brand-400 hover:text-brand-300 text-xs mr-3">复制</button>
+            <button onclick="openModal('${img.id}', historySorted)" class="text-gray-400 hover:text-white text-xs mr-3">详情</button>
+            <button onclick="deleteById('${img.id}')" class="text-red-400 hover:text-red-300 text-xs">删除</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function clearHistory() {
+      if (!confirm('确定清空所有上传记录？图片数据将一并删除，不可恢复。')) return;
+      const images = await getAllImages();
+      const s = tx('images', 'readwrite');
+      images.forEach(i => s.delete(i.id));
+      renderHistory();
+      renderGallery();
+      clearUploadResults();
+      updateStats();
+      showToast('历史记录已清空', 'success');
+    }
+
+    // ===== 详情弹窗（灯箱：翻页 / 重命名 / 移动分类 / 私密） =====
+    async function openModal(id, list) {
+      if (Array.isArray(list) && list.length) {
+        modalList = list.map(x => x.id);
+      } else {
+        const all = await getAllImages();
+        all.sort((a, b) => b.createdAt - a.createdAt);
+        modalList = all.map(x => x.id);
+      }
+      modalIdx = modalList.indexOf(id);
+      if (modalIdx < 0) { modalList = [id]; modalIdx = 0; }
+      await renderModal();
+    }
+    async function navigateModal(delta) {
+      if (modalList.length < 2) return;
+      const next = modalIdx + delta;
+      if (next < 0 || next >= modalList.length) return;
+      modalIdx = next;
+      renderModal();
+    }
+    async function renderModal() {
+      const id = modalList[modalIdx];
+      currentImageId = id;
+      const img = await getImage(id);
+      if (!img) { closeModal(); return; }
+      const folders = await getAllFolders();
+      document.getElementById('modal-img').src = img.dataUrl;
+      document.getElementById('modal-name').textContent = img.name;
+      document.getElementById('modal-counter').textContent = modalList.length > 1 ? `（${modalIdx + 1}/${modalList.length}）` : '';
+      document.getElementById('modal-size-dim').textContent = `${img.width}×${img.height}`;
+      document.getElementById('modal-size-byte').textContent = formatBytes(img.size);
+      document.getElementById('modal-orig-size').textContent =
+        img.origSize && img.origSize !== img.size ? `（原图 ${formatBytes(img.origSize)}）` : '';
+      document.getElementById('modal-time').textContent = new Date(img.createdAt).toLocaleString();
+      document.getElementById('modal-type').textContent = img.type + (img.watermarked ? ' · 含水印' : '');
+      document.getElementById('modal-url').value = img.url;
+      document.getElementById('modal-name-edit').value = img.name;
+      const folderSel = document.getElementById('modal-folder-select');
+      const currentFolder = img.folder || '默认';
+      folderSel.innerHTML = ['默认', ...folders].map(f =>
+        `<option value="${esc(f)}" ${f === currentFolder ? 'selected' : ''}>${esc(f)}</option>`).join('');
+      folderSel.onchange = saveImageMeta;
+      document.getElementById('modal-private').checked = !!img.private;
+      document.getElementById('modal-qrcode').innerHTML = '';
+      if (window.QRCode) {
+        new QRCode(document.getElementById('modal-qrcode'), { text: img.url, width: 120, height: 120, colorDark: '#000000', colorLight: '#ffffff' });
+      } else {
+        document.getElementById('modal-qrcode').innerHTML = '<span class="text-xs text-gray-500 px-2 py-4 inline-block">二维码组件离线不可用</span>';
+      }
+      document.getElementById('modal-prev').classList.toggle('disabled', modalIdx <= 0);
+      document.getElementById('modal-next').classList.toggle('disabled', modalIdx >= modalList.length - 1);
+      document.getElementById('image-modal').classList.remove('hidden');
+    }
+    async function saveImageMeta() {
+      if (!currentImageId) return;
+      const img = await getImage(currentImageId);
+      if (!img) return;
+      const nameEl = document.getElementById('modal-name-edit');
+      const newName = nameEl.value.trim();
+      if (!newName) { showToast('文件名不能为空', 'error'); nameEl.value = img.name; return; }
+      img.name = newName;
+      img.folder = document.getElementById('modal-folder-select').value || '默认';
+      img.private = document.getElementById('modal-private').checked;
+      await putRecord(img);
+      showToast('修改已保存', 'success');
+      renderGallery(); renderHistory(); updateStats();
+      renderModal();
+    }
+    function closeModal() { document.getElementById('image-modal').classList.add('hidden'); currentImageId = null; }
+
+    // ===== 政策协议 =====
+    const POLICIES = {
+      service: {
+        title: '服务协议',
+        body: [
+          '1. 光年云图（LightyearCloud）为用户提供图片托管与外链分享服务，用户应确保上传内容不违反法律法规，不侵犯第三方权益。',
+          '2. 用户上传的图片版权归用户本人所有，平台仅在提供托管服务的必要范围内存储与分发。',
+          '3. 禁止上传违法、侵权、淫秽色情、暴力恐怖等内容，一经发现平台有权删除并终止服务。',
+          '4. 免费额度与付费套餐按价格页公示执行，额度用尽后可续购；虚拟服务一经开通不支持退款。',
+          '5. 平台会尽力保障服务稳定性，但不对因网络、设备、不可抗力导致的服务中断承担责任。'
+        ]
+      },
+      privacy: {
+        title: '隐私政策',
+        body: [
+          '1. 演示版数据仅存储于用户浏览器本地（IndexedDB），不上传任何个人信息；生产版仅保存图片文件及必要元数据。',
+          '2. 平台收集的信息仅限于提供服务所必需的内容（文件名、大小、尺寸、上传时间等）。',
+          '3. 平台不会向任何第三方出售、出租用户数据，法律法规另有规定的除外。',
+          '4. 用户可随时通过删除功能移除自己的图片，删除后平台不再保留对应数据。',
+          '5. 本政策更新时将在此页面公示，继续使用即视为同意更新后的政策。'
+        ]
+      }
+    };
+    function openPolicy(type) {
+      const p = POLICIES[type];
+      if (!p) return;
+      document.getElementById('policy-title').textContent = p.title;
+      document.getElementById('policy-body').innerHTML = p.body.map(t => `<p>${t}</p>`).join('');
+      document.getElementById('policy-modal').classList.remove('hidden');
+    }
+    function closePolicy() { document.getElementById('policy-modal').classList.add('hidden'); }
+
+    async function deleteById(id) {
+      if (!confirm('删除这张图片？')) return;
+      const img = await getImage(id);
+      if (img) { img.deleted = true; await putRecord(img); }
+      selectedIds.delete(id);
+      renderGallery(); renderHistory(); updateStats();
+      showToast('图片已删除', 'success');
+    }
+
+    async function deleteCurrentImage() {
+      if (!currentImageId) return;
+      if (!confirm('删除这张图片？')) return;
+      const img = await getImage(currentImageId);
+      if (img) { img.deleted = true; await putRecord(img); }
+      selectedIds.delete(currentImageId);
+      closeModal();
+      renderGallery();
+      renderHistory();
+      updateStats();
+      showToast('图片已删除', 'success');
+    }
+    async function downloadCurrentImage() {
+      const img = await new Promise(res => { const r = tx('images').get(currentImageId); r.onsuccess = () => res(r.result); });
+      if (!img) return;
+      const a = document.createElement('a'); a.href = img.dataUrl; a.download = img.name; a.click();
+    }
+
+    // ===== 工具函数 =====
+    function formatBytes(b) { if (b === 0) return '0 B'; const k = 1024; const s = ['B', 'KB', 'MB', 'GB']; const i = Math.floor(Math.log(b) / Math.log(k)); return (b / Math.pow(k, i)).toFixed(2) + ' ' + s[i]; }
+    const DEFAULT_NAME_RE = /^(屏幕截图|截屏|screenshot|screen shot)/i;
+    function isDefaultName(name) { return DEFAULT_NAME_RE.test(name); }
+    function pad2(n) { return String(n).padStart(2, '0'); }
+    function normalizeName(name, tsMs) {
+      const ext = name.split('.').pop() || 'png';
+      const d = new Date(tsMs || Date.now());
+      return `LYC_${d.getFullYear()}${pad2(d.getMonth()+1)}${pad2(d.getDate())}_${pad2(d.getHours())}${pad2(d.getMinutes())}${pad2(d.getSeconds())}.${ext}`;
+    }
+    function normalizeFileName(name) { return isDefaultName(name) ? normalizeName(name) : name; }
+    // 存量迁移：把历史默认命名的图片按创建时间规则重命名
+    async function migrateDefaultNames(preloaded) {
+      const images = preloaded || await getAllImages();
+      const used = new Set(images.map(i => i.name));
+      let changed = 0;
+      for (const img of images) {
+        if (!isDefaultName(img.name)) continue;
+        const base = normalizeName(img.name, img.createdAt);
+        let name = base, n = 2;
+        while (used.has(name)) { name = base.replace(/\.(\w+)$/, `_${n}.$1`); n++; }
+        used.add(name);
+        img.name = name;
+        await new Promise((res, rej) => { const r = tx('images', 'readwrite').put(img); r.onsuccess = res; r.onerror = rej; });
+        changed++;
+      }
+      if (changed) { renderGallery(); renderHistory(); updateStats(); showToast(`已按规则重命名 ${changed} 张默认命名图片`, 'success'); }
+    }
+    function copyText(text, btn) {
+      navigator.clipboard.writeText(text).then(() => {
+        showToast('已复制到剪贴板', 'success');
+        if (btn) {
+          const old = btn.innerHTML;
+          btn.innerHTML = '✓ 已复制';
+          btn.classList.add('copied');
+          setTimeout(() => { btn.innerHTML = old; btn.classList.remove('copied'); }, 1200);
+        }
+      }).catch(() => showToast('复制失败', 'error'));
+    }
+    function copyInput(id, btn) { const el = document.getElementById(id); el.select(); copyText(el.value, btn); }
+    async function updateStats(preloaded) {
+      const images = preloaded || await getAllImages();
+      document.getElementById('stat-total').textContent = images.length;
+      const bytes = images.reduce((s, i) => s + (i.size || 0), 0);
+      const el = document.getElementById('stat-storage');
+      if (el) el.textContent = bytes >= 1048576 ? (bytes / 1048576).toFixed(1) + ' MB' : Math.max(0, (bytes / 1024)).toFixed(0) + ' KB';
+    }
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const colors = { success: 'border-green-500/30 text-green-400 bg-green-500/10', error: 'border-red-500/30 text-red-400 bg-red-500/10', info: 'border-brand-500/30 text-brand-400 bg-brand-500/10' };
+      el.className = `toast-enter px-4 py-3 rounded-lg border backdrop-blur ${colors[type]} flex items-center gap-2 min-w-[200px]`;
+      el.innerHTML = `<i class="fa-solid ${type === 'success' ? 'fa-check' : type === 'error' ? 'fa-circle-exclamation' : 'fa-info-circle'}"></i><span class="text-sm font-medium">${msg}</span>`;
+      container.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; el.style.transform = 'translateX(100%)'; el.style.transition = 'all 0.3s'; setTimeout(() => el.remove(), 300); }, 3000);
+    }
+
+    // ===== 通用模态框 =====
+    function showModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function hideModal(id) { document.getElementById(id).classList.add('hidden'); }
+    function bindEmail() {
+      const input = document.getElementById('email-input');
+      const email = input.value.trim();
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        showToast('请输入有效的邮箱地址', 'error');
+        return;
+      }
+      localStorage.setItem('ly_email', email);
+      hideModal('email-modal');
+      input.value = '';
+      const boundEl = document.getElementById('profile-bound-email');
+      if (boundEl) boundEl.value = email;
+      showToast('邮箱绑定成功', 'success');
+    }
+
+    // ===== 段位等级制 =====
+    const LEVELS = [
+      { level: 1, name: '新手', min: 0, max: 10 },
+      { level: 2, name: '入门', min: 10, max: 50 },
+      { level: 3, name: '熟练', min: 50, max: 200 },
+      { level: 4, name: '专家', min: 200, max: 1000 },
+      { level: 5, name: '大师', min: 1000, max: 5000 },
+      { level: 6, name: '传说', min: 5000, max: Infinity }
+    ];
+    function getLevel(uploads) {
+      for (var i = LEVELS.length - 1; i >= 0; i--) {
+        if (uploads >= LEVELS[i].min) return LEVELS[i];
+      }
+      return LEVELS[0];
+    }
+
+    // ===== 套餐配置与个人中心 =====
+    const PLAN_CONFIG = {
+      free: { name: '免费版', quota: 100, period: '日', expire: '永久' },
+      basic: { name: '基础套餐', quota: 1000, period: '永久', expire: '永久' },
+      pro: { name: '专业套餐', quota: 10000, period: '永久', expire: '永久' },
+      enterprise: { name: '企业套餐', quota: 50000, period: '永久', expire: '永久' },
+      monthly: { name: '月度版', quota: 5000, period: '月', expire: '30天后' },
+      quarterly: { name: '季度版', quota: 18000, period: '季', expire: '90天后' },
+      yearly: { name: '年度版', quota: 100000, period: '年', expire: '365天后' }
+    };
+    function setPlan(key) {
+      if (!PLAN_CONFIG[key]) return;
+      localStorage.setItem('ly_plan', key);
+      renderProfile();
+      showToast('已切换至' + PLAN_CONFIG[key].name + '（演示）', 'success');
+    }
+    async function renderProfile() {
+      const user = localStorage.getItem('ly_user') || '未登录用户';
+      const planKey = localStorage.getItem('ly_plan') || 'free';
+      const plan = PLAN_CONFIG[planKey];
+      const images = await getAllImages();
+      const used = images.length;
+      const totalSize = images.reduce(function(s, img) { return s + (img.size || 0); }, 0);
+      const lvl = getLevel(used);
+      const xpInLevel = used - lvl.min;
+      const xpForNext = lvl.max === Infinity ? 0 : lvl.max - lvl.min;
+      const xpPct = lvl.max === Infinity ? 100 : Math.min(100, (xpInLevel / xpForNext) * 100);
+      document.getElementById('profile-level-badge').textContent = 'Lv.' + lvl.level + ' ' + lvl.name;
+      document.getElementById('profile-xp-current').textContent = xpInLevel;
+      document.getElementById('profile-xp-next').textContent = lvl.max === Infinity ? '∞' : xpForNext;
+      document.getElementById('profile-xp-bar').style.width = xpPct.toFixed(1) + '%';
+      document.getElementById('profile-email').textContent = user;
+      document.getElementById('profile-email-input').value = user;
+      // 注册时间：本地注册账号显示真实日期，演示登录无记录时显示占位
+      const regAcc = loadAccounts()[accountKey(user)];
+      document.getElementById('profile-join').textContent = regAcc && regAcc.createdAt
+        ? new Date(regAcc.createdAt).toLocaleDateString('zh-CN') : '—';
+      document.getElementById('profile-bound-email').value = localStorage.getItem('ly_email') || '未绑定';
+      document.getElementById('profile-plan-badge').textContent = plan.name;
+      document.getElementById('profile-plan-name').textContent = plan.name;
+      document.getElementById('profile-quota').textContent = plan.quota.toLocaleString() + ' 次/' + plan.period;
+      document.getElementById('profile-expire').textContent = plan.expire;
+      document.getElementById('profile-used').textContent = used;
+      document.getElementById('profile-remaining').textContent = Math.max(0, plan.quota - used).toLocaleString() + ' 次';
+      document.getElementById('profile-storage').textContent = (totalSize / 1024 / 1024).toFixed(2) + ' MB';
+      const pct = Math.min(100, (used / plan.quota) * 100);
+      const circumference = 2 * Math.PI * 50;
+      document.getElementById('pie-used').setAttribute('stroke-dashoffset', (circumference * (1 - pct / 100)).toFixed(2));
+      document.getElementById('pie-pct').textContent = pct.toFixed(1) + '%';
+      document.getElementById('profile-usage-pct').textContent = pct.toFixed(1) + '%';
+      document.getElementById('profile-plan-select').value = planKey;
+      updateStorageEstimate();
+    }
+
+    // 浏览器存储配额（StorageManager，多数现代浏览器支持）
+    async function updateStorageEstimate() {
+      const el = document.getElementById('profile-estimate');
+      if (!el) return;
+      if (navigator.storage && navigator.storage.estimate) {
+        try {
+          const e = await navigator.storage.estimate();
+          el.textContent = formatBytes(e.usage) + ' / 配额 ' + formatBytes(e.quota);
+        } catch (err) { el.textContent = '暂不可用'; }
+      } else { el.textContent = '当前浏览器不支持'; }
+    }
+
+    // ===== JSON 备份导出 / 导入 =====
+    async function exportBackup() {
+      const images = await getAllImages();
+      if (!images.length) return showToast('图库为空，无需备份', 'info');
+      const folders = await getAllFolders();
+      const payload = {
+        app: 'LightyearCloud', version: 1,
+        exportedAt: new Date().toISOString(),
+        count: images.length,
+        images: images,
+        folders: folders
+      };
+      const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+      const d = new Date();
+      const stamp = `${d.getFullYear()}${pad2(d.getMonth() + 1)}${pad2(d.getDate())}_${pad2(d.getHours())}${pad2(d.getMinutes())}`;
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `lightyearcloud-backup-${stamp}.json`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+      showToast(`已导出 ${images.length} 张图片的备份`, 'success');
+    }
+
+    async function importBackup(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      try {
+        const data = JSON.parse(await file.text());
+        if (!data || !Array.isArray(data.images)) throw new Error('bad format');
+        if (!confirm(`即将导入 ${data.images.length} 张图片（同 ID 将覆盖现有数据），是否继续？`)) {
+          input.value = '';
+          return;
+        }
+        let n = 0;
+        for (const img of data.images) {
+          if (!img || !img.id || !img.dataUrl) continue;
+          await putRecord({
+            id: String(img.id),
+            name: String(img.name || '未命名.png'),
+            size: Number(img.size) || dataUrlBytes(img.dataUrl) || 0,
+            origSize: Number(img.origSize) || Number(img.size) || 0,
+            type: String(img.type || 'image/png'),
+            width: Number(img.width) || 0,
+            height: Number(img.height) || 0,
+            dataUrl: String(img.dataUrl),
+            folder: String(img.folder || '默认'),
+            createdAt: Number(img.createdAt) || Date.now(),
+            deleted: false,
+            'private': !!img['private'],
+            watermarked: !!img.watermarked,
+            url: String(img.url || '')
+          });
+          n++;
+        }
+        if (Array.isArray(data.folders)) {
+          for (const f of data.folders) {
+            if (f && f.name && f.name !== '默认') {
+              await new Promise((res, rej) => { const r = tx('folders', 'readwrite').put({ name: String(f.name).slice(0, 30) }); r.onsuccess = res; r.onerror = rej; });
+            }
+          }
+        }
+        showToast(`成功导入 ${n} 张图片`, 'success');
+        renderGallery(); renderHistory(); updateStats(); migrateDefaultNames();
+      } catch (e) {
+        showToast('备份文件格式不正确，导入失败', 'error');
+      } finally {
+        input.value = '';
+      }
+    }
+
+    // ===== 登录鉴权（免登录浏览，上传/充值时才要求登录） =====
+    var loginCallback = null;
+    var pendingUpload = null;
+    function checkAuth() {
+      const user = localStorage.getItem('ly_user');
+      const loginBtn = document.getElementById('login-btn-nav');
+      const userMenu = document.getElementById('user-menu');
+      if (user) {
+        loginBtn.style.display = 'none';
+        userMenu.style.display = '';
+        document.getElementById('user-name').textContent = user;
+      } else {
+        loginBtn.style.display = '';
+        userMenu.style.display = 'none';
+      }
+    }
+    function showLoginPage(callback) {
+      loginCallback = callback || null;
+      document.getElementById('login-page').classList.remove('hidden');
+    }
+    function hideLoginPage() {
+      document.getElementById('login-page').classList.add('hidden');
+    }
+    function requireLogin(callback) {
+      if (localStorage.getItem('ly_user')) { callback(); return true; }
+      showLoginPage(callback);
+      return false;
+    }
+    // ===== 本地注册（演示：账号仅保存在本浏览器 localStorage，无服务端） =====
+    var ACCOUNTS_KEY = 'ly_accounts';
+    function loadAccounts() {
+      try { return JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || '{}'); } catch (e) { return {}; }
+    }
+    // 账号名不区分大小写去重
+    function accountKey(name) { return String(name || '').trim().toLowerCase(); }
+    // 演示用途的口令摘要（SHA-256），避免明文保存；crypto 不可用时降级明文
+    async function hashPass(pass) {
+      try {
+        if (window.crypto && crypto.subtle && crypto.subtle.digest) {
+          const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('lyc::' + pass));
+          return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+      } catch (e) { /* 降级 */ }
+      return 'plain:' + pass;
+    }
+    function switchAuthTab(tab) {
+      const isLogin = tab !== 'register';
+      document.getElementById('login-form').classList.toggle('hidden', !isLogin);
+      document.getElementById('register-form').classList.toggle('hidden', isLogin);
+      document.getElementById('auth-tab-login').classList.toggle('on', isLogin);
+      document.getElementById('auth-tab-register').classList.toggle('on', !isLogin);
+      // 从登录切到注册时，自动带入已输入的用户名
+      if (!isLogin && !document.getElementById('reg-name').value) {
+        document.getElementById('reg-name').value = document.getElementById('login-email').value;
+      }
+    }
+    async function doRegister(e) {
+      e.preventDefault();
+      const name = document.getElementById('reg-name').value.trim();
+      const pass = document.getElementById('reg-pass').value;
+      const pass2 = document.getElementById('reg-pass2').value;
+      if (!name) return showToast('请输入邮箱或用户名', 'error');
+      if (pass.length < 6) return showToast('密码至少 6 位', 'error');
+      if (pass !== pass2) return showToast('两次输入的密码不一致', 'error');
+      if (!document.getElementById('reg-agree').checked) return showToast('请先阅读并同意服务协议与隐私政策', 'error');
+      const accounts = loadAccounts();
+      const key = accountKey(name);
+      if (accounts[key]) return showToast('该账号已注册，请直接登录', 'error');
+      accounts[key] = { name: name, pass: await hashPass(pass), createdAt: Date.now() };
+      try { localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts)); }
+      catch (err) { return showToast('注册失败：浏览器存储不可用', 'error'); }
+      localStorage.setItem('ly_user', name);
+      showToast('注册成功，欢迎加入光年云图！', 'success');
+      hideLoginPage();
+      checkAuth();
+      if (loginCallback) { const cb = loginCallback; loginCallback = null; setTimeout(cb, 100); }
+    }
+    async function doLogin(e) {
+      e.preventDefault();
+      const name = document.getElementById('login-email').value.trim();
+      const pass = document.getElementById('login-password').value;
+      if (!name) return showToast('请输入邮箱或用户名', 'error');
+      const accounts = loadAccounts();
+      const acc = accounts[accountKey(name)];
+      if (acc) {
+        if (await hashPass(pass) !== acc.pass) return showToast('密码错误，请重试', 'error');
+      } else if (Object.keys(accounts).length) {
+        // 本浏览器已注册过账号：未注册名称不再放行，引导去注册
+        showToast('该账号未注册，请先注册', 'error');
+        switchAuthTab('register');
+        return;
+      }
+      localStorage.setItem('ly_user', name);
+      showToast('登录成功，欢迎回来！', 'success');
+      hideLoginPage();
+      checkAuth();
+      if (loginCallback) { const cb = loginCallback; loginCallback = null; setTimeout(cb, 100); }
+    }
+    function doLogout() {
+      localStorage.removeItem('ly_user');
+      document.getElementById('user-dropdown').classList.remove('show');
+      showToast('已退出登录', 'info');
+      checkAuth();
+    }
+    function switchAccount() {
+      document.getElementById('user-dropdown').classList.remove('show');
+      localStorage.removeItem('ly_user');
+      checkAuth();
+      showLoginPage();
+      showToast('请登录新账号', 'info');
+    }
+    function toggleUserDropdown() {
+      document.getElementById('user-dropdown').classList.toggle('show');
+    }
+    document.addEventListener('click', function(e) {
+      const menu = document.getElementById('user-menu');
+      if (menu && !menu.contains(e.target)) {
+        document.getElementById('user-dropdown').classList.remove('show');
+      }
+    });
+
+    // ===== 存储可用性检测（应对 Tracking Prevention 等限制） =====
+    (function checkStorageAvailable() {
+      try {
+        localStorage.setItem('__ly_storage_test__', '1');
+        localStorage.removeItem('__ly_storage_test__');
+      } catch (e) {
+        console.warn('[perf] 存储被限制:', e.message);
+        setTimeout(function() { showToast('浏览器存储被限制，数据可能无法保存，请检查隐私/跟踪防护设置', 'error'); }, 600);
+      }
+    })();
+
+    // ===== 性能监控 =====
+    var COMPRESS_TIMEOUT = 5000;
+    var PerfMon = {
+      marks: {},
+      stats: { pageLoad: 0, uploads: [], compressions: [], compressTimeouts: 0 },
+      mark: function(name) { this.marks[name] = performance.now(); },
+      measure: function(name) {
+        if (this.marks[name] != null) {
+          var dur = performance.now() - this.marks[name];
+          delete this.marks[name];
+          return dur;
+        }
+        return 0;
+      },
+      recordUpload: function(dur, size) {
+        this.stats.uploads.push({ dur: dur, size: size, t: Date.now() });
+        if (this.stats.uploads.length > 100) this.stats.uploads.shift();
+      },
+      recordCompression: function(dur, size, timedOut) {
+        this.stats.compressions.push({ dur: dur, size: size, timedOut: timedOut, t: Date.now() });
+        if (this.stats.compressions.length > 100) this.stats.compressions.shift();
+        if (timedOut) this.stats.compressTimeouts++;
+      },
+      _avg: function(arr) { return arr.length ? arr.reduce(function(s,x){return s+x.dur;},0) / arr.length : 0; },
+      _max: function(arr) { return arr.length ? Math.max.apply(null, arr.map(function(x){return x.dur;})) : 0; },
+      togglePanel: function() {
+        var p = document.getElementById('perf-panel');
+        p.classList.toggle('hidden');
+        if (!p.classList.contains('hidden')) this.updatePanel();
+      },
+      updatePanel: function() {
+        var u = this.stats.uploads, c = this.stats.compressions;
+        var cAvg = this._avg(c), cMax = this._max(c);
+        var uAvg = this._avg(u), uMax = this._max(u);
+        var cls = function(v) { return v > 3000 ? 'perf-warn' : v > 1000 ? 'perf-warn' : 'perf-ok'; };
+        document.getElementById('perf-content').innerHTML =
+          '页面加载: <span class="' + (this.stats.pageLoad > 3000 ? 'perf-warn' : 'perf-ok') + '">' + this.stats.pageLoad.toFixed(0) + 'ms</span><br>' +
+          '上传次数: ' + u.length + '　平均: <span class="' + cls(uAvg) + '">' + uAvg.toFixed(0) + 'ms</span>　峰值: ' + uMax.toFixed(0) + 'ms<br>' +
+          '压缩次数: ' + c.length + '　平均: <span class="' + cls(cAvg) + '">' + cAvg.toFixed(0) + 'ms</span>　峰值: ' + cMax.toFixed(0) + 'ms<br>' +
+          '压缩超时: ' + this.stats.compressTimeouts + ' 次（>' + (COMPRESS_TIMEOUT/1000) + 's 降级原图）<br>' +
+          '<span style="color:#6b7280">目标: 接口响应 <50ms</span>';
+      }
+    };
+    window.addEventListener('load', function() {
+      PerfMon.stats.pageLoad = performance.now();
+      console.log('[perf] 页面加载: ' + PerfMon.stats.pageLoad.toFixed(1) + 'ms');
+    });
+
+    // ===== 重绘（压缩/水印）超时控制：超时则降级用原图 =====
+    async function redrawWithTimeout(dataUrl, opts) {
+      PerfMon.mark('compress');
+      try {
+        var result = await Promise.race([
+          processImage(dataUrl, opts),
+          new Promise(function(_, rej) { setTimeout(function() { rej(new Error('redraw_timeout')); }, COMPRESS_TIMEOUT); })
+        ]);
+        var dur = PerfMon.measure('compress');
+        PerfMon.recordCompression(dur, dataUrl.length, false);
+        console.log('[perf] 重绘: ' + dur.toFixed(1) + 'ms (' + (dataUrl.length / 1024).toFixed(0) + 'KB)');
+        return result;
+      } catch (e) {
+        PerfMon.measure('compress');
+        if (e.message === 'redraw_timeout') {
+          PerfMon.recordCompression(0, dataUrl.length, true);
+          console.warn('[perf] 重绘超时，使用原图');
+        }
+        throw e;
+      }
+    }
+
+    // ===== 统一键盘：Esc 关闭弹层 / 清除多选；← → 灯箱翻页 =====
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') {
+        closeModal();
+        closePolicy();
+        document.querySelectorAll('.modal-overlay').forEach(function(el) { el.classList.add('hidden'); });
+        document.getElementById('login-page').classList.add('hidden');
+        if (selectedIds.size) clearSelection();
+        return;
+      }
+      const modal = document.getElementById('image-modal');
+      const tag = (e.target && e.target.tagName) || '';
+      if (!modal.classList.contains('hidden') && !/^(INPUT|TEXTAREA|SELECT)$/.test(tag)) {
+        if (e.key === 'ArrowLeft') navigateModal(-1);
+        if (e.key === 'ArrowRight') navigateModal(1);
+      }
+    });
+
+    // 批量移动分类
+    document.getElementById('batch-folder').addEventListener('change', function() {
+      const folder = this.value;
+      this.value = '';
+      if (folder) batchMove(folder);
+    });
+
+    // 恢复水印文字
+    (function() {
+      const saved = localStorage.getItem('ly_wm');
+      const wmCheck = document.getElementById('watermark-check');
+      const wmWrap = document.getElementById('watermark-text-wrap');
+      const wmInput = document.getElementById('watermark-text');
+      if (saved) wmInput.value = saved;
+      if (wmCheck.checked) { wmWrap.classList.remove('hidden'); wmWrap.classList.add('flex'); }
+    })();
+
+    checkAuth();
+  </script>
+
+  <!-- 性能监控面板 -->
+  <div id="perf-panel" class="hidden">
+    <div class="perf-title"><span>⚡ 性能监控</span><span class="perf-close" onclick="PerfMon.togglePanel()">✕</span></div>
+    <div id="perf-content">加载中…</div>
+  </div>
+</body>
+</html>

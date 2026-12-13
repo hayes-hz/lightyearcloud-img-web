@@ -1,0 +1,53 @@
+@import "tailwindcss";
+
+/* 品牌主题（Tailwind v4 CSS-first 配置）：把原型的橙色体系固化为设计令牌 */
+@theme {
+  --color-brand-50: #fff7ed;
+  --color-brand-100: #ffedd5;
+  --color-brand-300: #fdba74;
+  --color-brand-400: #fb923c;
+  --color-brand-500: #f97316;
+  --color-brand-600: #ea580c;
+  --color-brand-700: #c2410c;
+
+  --color-dark-700: #2b2b31;
+  --color-dark-800: #1e1e23;
+  --color-dark-900: #16161a;
+}
+
+html { color-scheme: dark; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: #0f0f12;
+  background-image:
+    radial-gradient(circle at 20% 25%, rgba(249, 115, 22, .14) 0%, transparent 42%),
+    radial-gradient(circle at 80% 70%, rgba(234, 88, 12, .10) 0%, transparent 42%);
+  color: #e5e7eb;
+  font-family: Inter, "Noto Sans SC", -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+/* 毛玻璃卡片（原型同款视觉） */
+.glass {
+  background: rgba(255, 255, 255, .04);
+  border: 1px solid rgba(255, 255, 255, .08);
+  backdrop-filter: blur(14px);
+}
+
+.fade-in { animation: fadeIn .28s ease-out; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* 上传中旋转指示 */
+.up-spin {
+  width: 22px; height: 22px;
+  border: 2px solid rgba(255, 255, 255, .18);
+  border-top-color: #f97316;
+  border-radius: 50%;
+  animation: lyspin .7s linear infinite;
+}
+@keyframes lyspin { to { transform: rotate(360deg); } }
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, .14); border-radius: 999px; }
+::-webkit-scrollbar-track { background: transparent; }
