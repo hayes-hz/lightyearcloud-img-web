@@ -1,0 +1,19 @@
+# Java / Maven 构建产物
+server/target/
+server/uploads/
+
+# 前端构建产物（web 工程 build 会重新生成）
+server/src/main/resources/static/
+
+# Node 依赖与前端产物
+web/node_modules/
+web/dist/
+
+# 日志与临时文件
+*.log
+*.tmp
+
+# IDE
+.idea/
+.vscode/
+*.iml
