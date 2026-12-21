@@ -1,5 +1,7 @@
 # 光年云图 LightyearCloud
 
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](https://github.com/the-shop/mitnc/blob/main/LICENSE)
+
 功能强于星云图（starimg.vip）的自建图片托管平台。
 
 - **当前版本**：0.6.0（2026-09-17）
